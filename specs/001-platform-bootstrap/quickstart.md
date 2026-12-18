@@ -1,11 +1,11 @@
-# Quickstart de Validação: Platform Bootstrap
+# Guia de Início Rápido de Validação: Platform Bootstrap
 
 Este guia valida os critérios de aceite da spec `001` depois da implementação. Todos os valores locais abaixo são sintéticos; não use credenciais reais em comandos, logs ou commits.
 
 ## Pré-requisitos
 
 - Java 25; Maven Wrapper fornecido em `backend/`.
-- Node.js 24.x e npm.
+- Node.js `24.15.0` e npm `11.12.1`.
 - Docker para PostgreSQL local e construção da imagem.
 - Git Bash/WSL apenas para scripts `.sh` do Spec Kit. No PowerShell, use os comandos Windows abaixo.
 
@@ -43,7 +43,7 @@ Invoke-RestMethod http://localhost:8080/actuator/health
 Invoke-WebRequest http://localhost:8080/v3/api-docs
 ```
 
-**Resultado esperado**: liveness retorna `UP` sem consultar o banco; readiness retorna apenas estado agregado; OpenAPI fica disponível fora de `prod`. Uma rota bloqueada retorna `403` com `application/problem+json`. No perfil `prod`, OpenAPI/Swagger permanecem desabilitados e as variáveis obrigatórias ausentes causam falha rápida.
+**Resultado esperado**: liveness retorna `UP` sem consultar o banco; readiness usa um adaptador MVC em `/actuator/health` sobre a agregação `HealthEndpoint` do Actuator, retorna apenas `status: UP` quando pronto e `503` com `application/problem+json`, título `Serviço indisponível` e detalhe `A aplicação não está pronta para atender solicitações.` quando o banco não estiver pronto. A exposição HTTP nativa do endpoint `health` do Actuator fica excluída para evitar conflito de rota. OpenAPI fica disponível fora de `prod`. Uma rota bloqueada retorna `403` com `application/problem+json`. No perfil `prod`, OpenAPI/Swagger permanecem desabilitados e as variáveis obrigatórias ausentes causam falha rápida.
 
 ## 3. Validar frontend
 
@@ -67,9 +67,9 @@ Construir a imagem a partir da raiz:
 docker build -t gamified-to-do-backend .\backend
 ```
 
-**Resultado esperado**: runtime Java 25 Zulu, processo não-root, sem artefatos de desenvolvimento e flags de memória/GC definidas conforme AC-011.
+**Resultado esperado**: builder `azul-zulu:25.38-25.0.5-jdk-headless-alpine3.23` com Maven Wrapper 3.9.16; runtime `azul-zulu:25.38-25.0.5-jre-headless-alpine3.23`, processo não-root, sem artefatos de desenvolvimento e flags de memória/GC definidas conforme AC-011.
 
-O workflow `.github/workflows/ci.yml` deve executar em pull requests para `main` e pushes em `main`: `.\mvnw -B verify` com PostgreSQL service, validações npm, Gitleaks e OSV-Scanner nas versões fixadas no workflow, além de `npm audit --omit=dev --audit-level=high`. O workflow documenta o tratamento de advisory npm sem correção upstream; nenhum plugin é adicionado aos manifestos.
+O workflow `.github/workflows/ci.yml` deve executar em pull requests para `main` e pushes em `main`: `.\mvnw -B verify` com PostgreSQL service, validações npm, Gitleaks e OSV-Scanner nas versões fixadas no workflow, além de `npm audit --omit=dev --audit-level=high`. Advisories altos/críticos bloqueiam o CI mesmo sem correção upstream; não há supressão automática, e exceções exigem aprovação explícita da usuária com registro do advisory e risco. Nenhum plugin é adicionado aos manifestos.
 
 ## Notas de branch e limpeza
 

@@ -8,21 +8,21 @@ Reorganizar o repositório como monorepo `backend/` + `frontend/`, inicializar o
 
 ## Contexto Técnico
 
-**Linguagem/Versão**: Java 25 (Zulu), TypeScript; Node.js 24.x; Apache Maven Wrapper 3.9.16.
+**Linguagem/Versão**: Java 25 (Zulu), TypeScript 6.0.3; Node.js 24.15.0, npm 11.12.1; Apache Maven Wrapper 3.9.16.
 
-**Dependências Primárias**: Spring Boot 4.2.0, Spring Security 7.2.0, Spring Modulith 2.2.0, Flyway e `NamedParameterJdbcTemplate`; `springdoc-openapi-starter-webmvc-ui` 3.1.1; React, TypeScript, Vite e ESLint conforme a lista/versionamento aprovados no ADR-0005. Nenhum pacote fora dessa lista nem plugin novo nos manifestos.
+**Dependências Primárias**: Spring Boot 4.2.0, Spring Security 7.2.0, Spring Modulith 2.2.0, Flyway e `NamedParameterJdbcTemplate`; `springdoc-openapi-starter-webmvc-ui` 3.1.1; frontend com as versões exatas aprovadas no ADR-0005: React/React DOM 19.3.1, Vite 8.4.4, `@vitejs/plugin-react` 6.3.1, TypeScript 6.0.3, ESLint 10.17.0, além dos tipos e plugins aprovados. Nenhum pacote fora dessa lista nem plugin novo nos manifestos.
 
 **Armazenamento**: PostgreSQL; apenas a tabela técnica `event_publication` nesta feature, criada por Flyway. Sem tabelas de negócio.
 
 **Testes**: JUnit/Spring Boot Test/Spring Modulith Test no backend, com PostgreSQL real; `npm run lint`, `npm run typecheck` (`tsc --noEmit`) e `npm run build` no frontend; validações de segurança/dependências no GitHub Actions.
 
-**Plataforma Alvo**: CI GitHub Actions; backend Docker em Java 25 Zulu no Render Free (512 MB); frontend estático em Cloudflare Pages.
+**Plataforma Alvo**: CI GitHub Actions; builder Docker `azul-zulu:25.38-25.0.5-jdk-headless-alpine3.23` com Maven Wrapper 3.9.16 e runtime `azul-zulu:25.38-25.0.5-jre-headless-alpine3.23` no Render Free (512 MB); frontend estático em Cloudflare Pages.
 
 **Tipo de Projeto**: Aplicação web monolítica modular com frontend React e API REST Spring Boot.
 
 **Metas de Desempenho**: Manter o backend dentro de 512 MB com `-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError`; pool HikariCP de 4 conexões e timeout de conexão de 15 s. O endpoint `/api/v1/health` não consulta o banco; o frontend tolera o *cold start* do backend.
 
-**Restrições**: Somente os seis módulos e contratos desta spec; acesso a dados via JDBC/Flyway; CORS por origem exata; `/api/v1/health` e `/actuator/health` públicos e demais rotas bloqueadas por padrão; OpenAPI/Swagger habilitados apenas fora de `prod`; CI sem novos plugins/dependências Maven ou npm. As versões das dependências React/TypeScript/Vite aprovadas serão fixadas nos manifestos e lockfile sem ampliar a lista do ADR-0005.
+**Restrições**: Somente os seis módulos e contratos desta spec; acesso a dados via JDBC/Flyway; CORS por origem exata; cabeçalhos padrão do Spring Security habilitados sem customizações; `/api/v1/health` e `/actuator/health` públicos e demais rotas bloqueadas por padrão. A rota de readiness `/actuator/health` será um adaptador MVC sobre a agregação `HealthEndpoint` do Actuator: excluir a exposição HTTP nativa de `health`, manter `management.endpoint.health.show-details=never`, retornar somente `status: UP` quando pronto e usar o formatador `ProblemDetail` compartilhado para `503` quando não estiver pronto. Não depender do `@RestControllerAdvice` para transformar a resposta normal do Actuator. OpenAPI/Swagger habilitados apenas fora de `prod`; CI sem novos plugins/dependências Maven ou npm. Todas as versões frontend aprovadas serão fixadas sem `^`/`~` nos manifestos e lockfile. Advisories altos/críticos sem correção upstream falham o CI e bloqueiam o merge, sem supressão automática.
 
 **Escopo**: Estrutura do monorepo, seis módulos vazios e verificados, API de saúde, configuração técnica/eventos, scaffold frontend, Dockerfile, CI e atualização do README. Autenticação, dados de domínio, moedas e endpoints de negócio ficam fora desta feature.
 
@@ -64,7 +64,7 @@ backend/
 └── src/
     ├── main/java/org/gamifiedtodo/
     │   ├── GamifiedTodoApplication.java
-    │   ├── shared/web/      # ProblemDetail e componentes web compartilhados
+    │   ├── shared/web/      # ProblemDetailFactory, saúde e componentes web compartilhados
     │   ├── identity/
     │   ├── tasks/
     │   ├── gamification/
@@ -72,7 +72,7 @@ backend/
     │   ├── avatar/
     │   └── shop/
     ├── main/resources/
-    │   ├── application*.yml
+    │   ├── application*.yml # exclui a exposição HTTP nativa de health
     │   └── db/migration/V0001__platform_event_publication.sql
     └── test/java/org/gamifiedtodo/
         ├── ModularityTests.java

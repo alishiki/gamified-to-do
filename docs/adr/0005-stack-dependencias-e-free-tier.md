@@ -21,7 +21,7 @@ Este ADR formaliza a aprovação inicial da stack base que será aplicada a part
 
 | Camada | Tecnologia / Versão Exata | Observações |
 | --- | --- | --- |
-| Linguagem Backend | **Java 25 (Zulu)** | Imagem Docker: `azul/zulu-openjdk:25-jre-alpine` (ou `25-jre-headless` caso disponível no momento do build; confirmar tag exata na `spec 001`). Localmente há Oracle JDK `25.0.2` (alinhar para Zulu se desejar paridade total). |
+| Linguagem Backend | **Java 25 (Zulu)** | Builder: `azul-zulu:25.38-25.0.5-jdk-headless-alpine3.23`; runtime: `azul-zulu:25.38-25.0.5-jre-headless-alpine3.23`. Tags oficiais específicas aprovadas em 2026-12-18; o Maven Wrapper fornece Maven `3.9.16`. |
 | Build Tool Backend | **Apache Maven `3.9.16`** | Via Maven Wrapper (`./mvnw` / `mvnw.cmd`) em `backend/`. |
 | Framework Backend | **Spring Boot `4.2.0`** | Inclui Spring Framework `7.1`, Spring Security `7.2.0`, Micrometer `1.18`. |
 | Arquitetura Modular | **Spring Modulith `2.2.0`** (`spring-modulith-bom`) | Fronteiras verificadas em build + persistência transacional de eventos via JDBC. |
@@ -57,15 +57,22 @@ Este ADR formaliza a aprovação inicial da stack base que será aplicada a part
 
 ### 3. Registro de Dependências Frontend Aprovadas (`frontend/package.json`)
 
-Versões exatas serão travadas no primeiro `npm install` da `spec 001` (sem `^`/`~` soltos e com `package-lock.json` commitado):
+A usuária aprovou em 2026-12-18 as versões estáveis exatas abaixo, consultadas no registro npm. Devem ser gravadas sem `^`/`~` em `package.json` e `package-lock.json` antes da implementação do scaffold:
 
-- **Runtime:** `react`, `react-dom` (estáticos, zero biblioteca pesada de UI/animação/estado global no MVP — usar React Context + hooks + `fetch` tipado + CSS nativo).
-- **Dev/Build:** `vite`, `@vitejs/plugin-react`, `typescript`, `eslint` (+ plugins recomendados de React/TS), `@types/react`, `@types/react-dom`.
-- **Qualquer pacote adicional** (ex.: router como `react-router-dom`, framework de testes como `vitest`, lib de ícones) **exige aprovação explícita** na spec/plan correspondente antes de ser instalado (Princípio XI).
+| Pacote | Versão aprovada | Uso e justificativa | Alternativa descartada | Impacto |
+| --- | --- | --- | --- | --- |
+| `react`, `react-dom` | `19.3.1` | UI React do MVP; usar Context, hooks, `fetch` e CSS nativos. | Framework/UI ou biblioteca pesada de estado/animação. | Runtime; MIT; bundle do scaffold, sem coleta adicional de dados. |
+| `@types/react`, `@types/react-dom` | `19.3.4`, `19.3.0` | Tipos para os pacotes React aprovados. | Tipagem manual incompleta. | Somente desenvolvimento; MIT. |
+| `vite`, `@vitejs/plugin-react` | `8.4.4`, `6.3.1` | Servidor de desenvolvimento e build estático React; o plugin declara compatibilidade com Vite 8. | Bundler/framework adicional. | Somente build; MIT. |
+| `typescript` | `6.0.3` | Verificação estática e build tipado; versão compatível com `typescript-eslint` aprovado. | JavaScript sem verificação estática. | Somente build; Apache-2.0. |
+| `eslint`, `@eslint/js` | `10.17.0`, `10.0.1` | Lint com configuração flat atual. | Lint manual ou ferramenta adicional. | Somente desenvolvimento; MIT. |
+| `typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh`, `globals` | `8.76.0`, `7.1.1`, `0.5.8`, `17.15.0` | Regras de lint para TypeScript, hooks e refresh React, e globais do navegador. | Regras próprias duplicadas ou outro linter. | Somente desenvolvimento; MIT; sem impacto no runtime. |
+
+As versões foram consultadas em 2026-12-18. `typescript-eslint` `8.76.0` declara suporte a TypeScript `<6.1.0`, portanto TypeScript `6.0.3` é a versão estável mais recente compatível consultada. Qualquer pacote adicional (por exemplo, router, framework de testes ou biblioteca de ícones) exige aprovação prévia explícita em spec/plan/ADR, conforme Princípio XI.
 
 ### 4. Ajuste Operacional JVM & Container (Render Free — 512 MB RAM)
 
-- Dockerfile multi-stage (`maven:3.9.16-eclipse-temurin-25` ou Zulu builder → runtime `azul/zulu-openjdk:25-jre-*` sem root, `USER`).
+- Dockerfile multi-stage com builder `azul-zulu:25.38-25.0.5-jdk-headless-alpine3.23` e runtime `azul-zulu:25.38-25.0.5-jre-headless-alpine3.23`; executar Maven Wrapper `3.9.16` no builder e o runtime sem root.
 - Flags JVM obrigatórias:
   ```text
   -XX:MaxRAMPercentage=70 -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError -Djava.security.egd=file:/dev/./urandom
@@ -80,6 +87,7 @@ Versões exatas serão travadas no primeiro `npm install` da `spec 001` (sem `^`
   - Backend: `./mvnw -B verify` (com `services.postgres` real em PostgreSQL 16/17 compatível com Neon).
   - Frontend: `npm ci && npm run lint && npm run typecheck && npm run build`.
   - Segredos/dependências: `gitleaks` `8.30.1`, `npm audit --omit=dev --audit-level=high` com npm `11.12.1` e `osv-scanner` `2.8.0`, todos fixados no workflow; verificar as versões instaladas antes de executar os scanners. As versões foram verificadas nas [releases oficiais do gitleaks](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1) e do [osv-scanner](https://github.com/google/osv-scanner/releases/tag/v2.8.0), em 2026-12-18.
+  - Política para `npm audit`: qualquer advisory de severidade alta/crítica em dependência de produção falha o CI, mesmo sem correção upstream; não há supressão automática nem allowlist implícita. O merge permanece bloqueado até correção ou aprovação explícita de uma exceção pela usuária, registrada com o advisory e o risco.
 
 #### Aprovação dos scanners de CI (Princípio XI)
 
@@ -105,4 +113,4 @@ O workflow deve baixar os binários oficiais nas versões acima, confirmar suas 
 ## Consequências
 
 - **Positivas:** controle total de RAM, zero drift de Swagger/OpenAPI, custo zero de infraestrutura no MVP e governança explícita de licenças e dependências.
-- **Custos / Atenções:** confirmar tags exatas de imagem Docker Zulu 25 e starters modularizados do Boot 4.2 na execução da `spec 001` (sem alterar as versões principais aprovadas); os scanners aprovados consomem minutos de CI, mas não alteram o free-tier de produção nem os manifests de dependências.
+- **Custos / Atenções:** validar no build da `spec 001` a disponibilidade das tags Zulu aprovadas e dos starters modularizados do Boot 4.2; qualquer substituição de tag ou versão exige nova aprovação prévia conforme o Princípio XI. Os scanners aprovados consomem minutos de CI, mas não alteram o free-tier de produção nem os manifests de dependências.

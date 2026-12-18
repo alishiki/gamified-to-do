@@ -25,9 +25,9 @@
 
 ## 3. Verificações CI de segredos e dependências
 
-**Decisão**: instalar e executar CLIs diretamente no runner, com versões fixas, sem plugin Maven/npm ou nova dependência de aplicação. Usar Gitleaks `v8.30.1` (`gitleaks git .`), OSV-Scanner `v2.8.0` (`osv-scanner scan source` apontando para `backend/pom.xml` e `frontend/package-lock.json`) e `npm audit --omit=dev --audit-level=high`.
+**Decisão**: instalar e executar CLIs diretamente no runner, com versões fixas, sem plugin Maven/npm ou nova dependência de aplicação. Usar Gitleaks `v8.30.1` (`gitleaks git .`), OSV-Scanner `v2.8.0` (`osv-scanner scan source` apontando para `backend/pom.xml` e `frontend/package-lock.json`) e `npm audit --omit=dev --audit-level=high`. Advisories de severidade alta/crítica falham o CI mesmo sem correção upstream; não há supressão automática, e o merge só pode prosseguir com exceção aprovada explicitamente pela usuária e registrada com advisory e risco.
 
-**Racional**: as duas ferramentas CLI são open source e fornecem binários/releases versionados; OSV-Scanner reconhece lockfiles e manifests Maven/npm. Instalação, existência do executável e versão serão verificadas no próprio job antes da análise. `npm audit` cobre dependências de produção e o comentário requerido no workflow documentará como tratar advisory sem correção upstream.
+**Racional**: as duas ferramentas CLI são open source e fornecem binários/releases versionados; OSV-Scanner reconhece lockfiles e manifests Maven/npm. Instalação, existência do executável e versão serão verificadas no próprio job antes da análise. `npm audit` cobre dependências de produção; a política de falha explícita evita que uma vulnerabilidade sem correção upstream seja ignorada silenciosamente.
 
 **Alternativas consideradas**: plugins adicionados aos projetos, actions não fixadas ou scanner proprietário; descartados por contrariar a spec/Princípio XI ou reduzir reprodutibilidade.
 
@@ -38,19 +38,33 @@
 
 ## 4. Imagens Java 25 Zulu e container
 
-**Decisão**: produzir imagem multi-stage, compilando com Maven 3.9.16/Java 25 e executando em imagem oficial Zulu Java 25 JRE disponível, com processo não-root e flags da Constituição/ADR-0005. Fixar a tag exata validada no build da feature, sem usar `latest`.
+**Decisão**: produzir imagem multi-stage usando `azul-zulu:25.38-25.0.5-jdk-headless-alpine3.23` como builder e `azul-zulu:25.38-25.0.5-jre-headless-alpine3.23` como runtime oficial; executar Maven Wrapper 3.9.16 no builder, com processo não-root e flags da Constituição/ADR-0005. As tags específicas foram verificadas na documentação oficial Azul em 2026-12-18; não usar aliases mutáveis como `latest` ou `25`.
 
-**Racional**: a imagem Zulu é mantida/distribuída oficialmente e há variantes JDK/JRE por versão; validar a tag exata no registry no momento do build evita registrar uma tag Alpine/headless que não esteja publicada. A separação build/runtime reduz a imagem e evita ferramentas de desenvolvimento no deploy.
+**Racional**: a documentação oficial lista as tags JDK/JRE headless para Alpine 3.23 e Java 25, incluindo a atualização `25.38-25.0.5`. A separação build/runtime reduz a imagem e evita ferramentas de desenvolvimento no deploy; o Maven Wrapper mantém Maven 3.9.16 sem depender de uma imagem Maven com outro runtime.
 
 **Alternativas consideradas**: imagem sem versão, imagem de runtime não-Zulu ou processo root; descartadas por reprodutibilidade e pelos AC-011/ADR-0005.
 
 **Fontes**:
 - [Azul Zulu Docker image tags](https://docs.azul.com/core/docker-image-tags)
 - [Imagem oficial Azul Zulu no Docker Hub](https://hub.docker.com/_/azul-zulu)
+- [Imagem oficial Maven no Docker Hub](https://hub.docker.com/_/maven) — a imagem Maven atual usa outra versão do Maven; por isso o builder Zulu executa o wrapper aprovado.
+
+## 5. Resposta ProblemDetail para readiness do Actuator
+
+**Decisão**: preservar o `HealthEndpoint` e seus indicadores (incluindo PostgreSQL), mas excluir sua exposição HTTP nativa com `management.endpoints.web.exposure.exclude=health` e manter `management.endpoint.health.show-details=never`. Um controller MVC em `/actuator/health` consulta a agregação `HealthEndpoint`: retorna `200` com apenas `status: UP` quando saudável e, para qualquer estado não `UP`, constrói o `ProblemDetail` `503` via o formatador compartilhado de `shared.web`.
+
+**Racional**: o `HealthEndpoint` fornece um `HealthDescriptor`; a extensão web padrão retorna `WebEndpointResponse<HealthDescriptor>`, cujo corpo é a representação própria de health do Actuator. Um estado DOWN é uma resposta normal do endpoint, não uma exceção para `@RestControllerAdvice` tratar. `HttpCodeStatusMapper` mapeia status de saúde para códigos HTTP, mas não substitui o corpo da resposta. O adaptador MVC mantém os checks do Actuator e permite cumprir explicitamente o contrato RFC 9457 sem dependências adicionais, expondo somente o status agregado e sem detalhes dos componentes.
+
+**Alternativas consideradas**: esperar que `@RestControllerAdvice` intercepte o `503` nativo ou configurar apenas o mapeamento de status; nenhuma converte o corpo do Actuator para `ProblemDetail`. Criar uma extensão web customizada para o endpoint introduziria acoplamento ao contrato de extensão e serialização do Actuator sem benefício frente ao adaptador MVC.
+
+**Fontes oficiais Spring Boot 4.2**:
+- [Endpoints Actuator — exposição HTTP](https://docs.spring.io/spring-boot/4.2/reference/actuator/endpoints.html): controlar a exposição separadamente do endpoint e excluir a exposição HTTP nativa.
+- [HealthEndpoint Javadoc](https://docs.spring.io/spring-boot/4.2/api/java/org/springframework/boot/health/actuate/endpoint/HealthEndpoint.html): agregação de saúde do Actuator e retorno `HealthDescriptor`.
+- [HealthEndpointWebExtension Javadoc](https://docs.spring.io/spring-boot/4.2/api/java/org/springframework/boot/health/actuate/endpoint/HealthEndpointWebExtension.html): resposta web padrão `WebEndpointResponse<HealthDescriptor>`.
 
 ## Restrições preservadas
 
 - Nenhum plugin novo em `pom.xml` ou `package.json`.
-- Nenhuma dependência adicional de aplicação; versões frontend fixadas apenas entre pacotes já aprovados no ADR-0005.
+- Nenhuma dependência adicional de aplicação; as versões frontend exatas aprovadas e suas licenças estão registradas no ADR-0005.
 - As versões das CLIs de CI são versões de ferramentas operacionais aprovadas pela AC-012, não dependências dos projetos.
-- Se a versão/tag exata deixar de estar disponível no momento da implementação, parar e registrar a alternativa oficial de mesma versão principal e impacto antes de alterar o plano ou os manifestos.
+- Se alguma tag exata deixar de estar disponível no momento da implementação, parar e registrar a alternativa oficial e seu impacto antes de alterar o plano ou o Dockerfile.

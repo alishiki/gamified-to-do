@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API do Jardim de Tarefas
-  description: Contrato inicial da API de saúde. A API é server-authoritative.
+  description: Contrato inicial da API de saúde. O servidor é a fonte autoritativa das regras e dos dados.
   version: 1.0.0
 servers:
   - url: /
@@ -33,12 +33,12 @@ paths:
     get:
       operationId: getReadinessHealth
       summary: Verifica a prontidão da aplicação
-      description: Inclui a conexão PostgreSQL; detalhes dos componentes não são expostos.
+      description: Consulta a agregação de saúde do Actuator por um adaptador MVC; inclui PostgreSQL e não expõe detalhes dos componentes.
       responses:
         "200":
           description: Aplicação e dependências prontas.
           content:
-            application/vnd.spring-boot.actuator.v3+json:
+            application/json:
               schema:
                 type: object
                 required:
@@ -58,6 +58,8 @@ paths:
           $ref: "#/components/responses/NotFoundProblem"
         "500":
           $ref: "#/components/responses/InternalServerErrorProblem"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailableProblem"
 components:
   schemas:
     ApiHealth:
@@ -91,7 +93,7 @@ components:
         title:
           type: string
           description: Resumo curto e legível do tipo de problema.
-          example: Forbidden
+          example: Acesso negado
         status:
           type: integer
           minimum: 100
@@ -101,7 +103,7 @@ components:
         detail:
           type: string
           description: Explicação segura e legível desta ocorrência, sem detalhes internos.
-          example: The requested route is not allowed.
+          example: O acesso à rota solicitada não é permitido.
         instance:
           type: string
           format: uri-reference
@@ -116,9 +118,9 @@ components:
             $ref: "#/components/schemas/ProblemDetail"
           example:
             type: https://gamified-to-do.example/problems/bad-request
-            title: Bad Request
+            title: Requisição inválida
             status: 400
-            detail: The request contains invalid values.
+            detail: A requisição contém valores inválidos.
             instance: /api/v1/health
     ForbiddenProblem:
       description: O acesso à rota não está autorizado.
@@ -128,9 +130,9 @@ components:
             $ref: "#/components/schemas/ProblemDetail"
           example:
             type: https://gamified-to-do.example/problems/forbidden
-            title: Forbidden
+            title: Acesso negado
             status: 403
-            detail: The requested route is not allowed.
+            detail: O acesso à rota solicitada não é permitido.
             instance: /api/v1/health
     NotFoundProblem:
       description: A rota ou recurso solicitado não foi encontrado.
@@ -140,9 +142,9 @@ components:
             $ref: "#/components/schemas/ProblemDetail"
           example:
             type: https://gamified-to-do.example/problems/not-found
-            title: Not Found
+            title: Não encontrado
             status: 404
-            detail: The requested resource was not found.
+            detail: A rota ou o recurso solicitado não foi encontrado.
             instance: /api/v1/health
     InternalServerErrorProblem:
       description: Ocorreu um erro interno sem exposição de detalhes de implementação.
@@ -152,7 +154,19 @@ components:
             $ref: "#/components/schemas/ProblemDetail"
           example:
             type: https://gamified-to-do.example/problems/internal-error
-            title: Internal Server Error
+            title: Erro interno
             status: 500
-            detail: An unexpected error occurred.
+            detail: Ocorreu um erro inesperado.
             instance: /api/v1/health
+    ServiceUnavailableProblem:
+      description: A aplicação não está pronta para atender solicitações.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetail"
+          example:
+            type: https://gamified-to-do.example/problems/service-unavailable
+            title: Serviço indisponível
+            status: 503
+            detail: A aplicação não está pronta para atender solicitações.
+            instance: /actuator/health

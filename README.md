@@ -3,7 +3,7 @@
 Aplicação web de **lista de tarefas gamificada saudável** construída com **Spec-Driven Development (SDD)**, backend centralizador em **Java 25 + Spring Boot 4.2 + Spring Modulith 2.2** e frontend leve em **React + TypeScript + Vite** com SVGs em camadas.
 
 > [!NOTE]
-> **Estado atual do projeto:** Fundação SDD concluída (Constituição v1.2.0, PRD, ADRs `0001`–`0006`, documentos LGPD e primeira spec `001-platform-bootstrap`). A implementação de código ocorre no **IntelliJ IDEA** via **GitHub Copilot + GitHub Spec Kit**, a partir de `specs/001-platform-bootstrap/spec.md`.
+> **Estado atual do projeto:** Fundação SDD concluída (Constituição v1.2.1, PRD, ADRs `0001`–`0006`, documentos LGPD e primeira spec `001-platform-bootstrap`). A implementação de código ocorre no **IntelliJ IDEA** via **GitHub Copilot + GitHub Spec Kit**, a partir de `specs/001-platform-bootstrap/spec.md`.
 
 ---
 
@@ -41,11 +41,13 @@ flowchart TD
 
 | Camada | Stack / Versão Travada | Hosting / Limite Principal |
 | --- | --- | --- |
-| Backend | **Java 25 (Zulu)**, **Maven `3.9.16`**, **Spring Boot `4.2.0`**, **Spring Security `7.2.0`**, **Spring Modulith `2.2.0`**, **`NamedParameterJdbcTemplate`**, **Flyway**, **springdoc-openapi `3.1.1`** | **Render Free** (0.1 CPU / 512 MB RAM, 750 h/mês, `US East`) |
+| Backend | **Java 25 (Zulu)**, builder `azul-zulu:25.38-25.0.5-jdk-headless-alpine3.23`, runtime `azul-zulu:25.38-25.0.5-jre-headless-alpine3.23`, **Maven Wrapper `3.9.16`**, **Spring Boot `4.2.0`**, **Spring Security `7.2.0`**, **Spring Modulith `2.2.0`**, **`NamedParameterJdbcTemplate`**, **Flyway**, **springdoc-openapi `3.1.1`** | **Render Free** (0.1 CPU / 512 MB RAM, 750 h/mês, `US East`) |
 | Banco | **PostgreSQL** | **Neon Free** (1 GB, 100 CU-hours/mês, 5 GB egress, *scale-to-zero* 5 min, PITR 6 h, `US East`) |
-| Frontend | **React + TypeScript + Vite** + SVGs modulares estáticos em camadas | **Cloudflare Pages** (banda/requisições estáticas ilimitadas) |
+| Frontend | **React/React DOM `19.3.1`**, **TypeScript `6.0.3`**, **Vite `8.4.4`**, **`@vitejs/plugin-react` `6.3.1`**, ESLint e plugins nas versões exatas do [ADR-0005](./docs/adr/0005-stack-dependencias-e-free-tier.md), mais SVGs modulares | **Cloudflare Pages** (banda/requisições estáticas ilimitadas) |
 | E-mail | **Resend Free** via `RestClient` nativo (sem SDK extra) | 3.000 e-mails/mês, 100/dia (`US`) |
 | CI/CD | **GitHub Actions** (`ci.yml` com PostgreSQL *service container*) | PRs e merges para `main` |
+
+**Política de vulnerabilidades prevista na spec `001`:** advisory alto/crítico de dependência de produção falha `npm audit` e bloqueia o CI mesmo sem correção upstream; não há supressão automática. Uma exceção exige aprovação explícita da usuária e registro do advisory e do risco.
 
 ---
 
@@ -56,7 +58,7 @@ gamified-to-do/
 ├── .github/
 │   ├── skills/              # Skills Spec Kit (GitHub Copilot)
 │   └── workflows/ci.yml     # CI (a ser criado na spec 001)
-├── .specify/                # Constituição v1.2.0, templates e scripts SDD
+├── .specify/                # Constituição v1.2.1, templates e scripts SDD
 ├── backend/                 # Movido da raiz na spec 001 (org.gamifiedtodo)
 ├── frontend/                # Criado na spec 001 (React + TS + Vite)
 ├── docs/
@@ -73,12 +75,13 @@ gamified-to-do/
 
 ## 4. Setup Local (Pré-requisitos e Notas Windows)
 
-- **Ferramentas:** Java `25` (preferencialmente Zulu para paridade com o container Docker), Maven `3.9.16` (ou `./mvnw` após spec `001`), Node.js `24.x` (`npm`), Docker (opcional para subir PostgreSQL local/imagem) e Git Bash (para scripts `.sh` do Spec Kit no Windows).
+- **Ferramentas:** Java `25` (Zulu para paridade com o container Docker), Maven Wrapper `3.9.16`, Node.js `24.15.0`, npm `11.12.1`, Docker (opcional para subir PostgreSQL local/imagem) e Git Bash (para scripts `.sh` do Spec Kit no Windows).
 - **Windows PowerShell (`ExecutionPolicy`):** se `npm` estiver bloqueado, use **`npm.cmd`** (ex.: `npm.cmd ci`, `npm.cmd run build`).
 - **Comandos oficiais (após concluir a spec `001`):**
   - Backend: `cd backend && ./mvnw -B verify` (no PowerShell: `.\mvnw.cmd -B verify`)
   - Frontend: `cd frontend && npm ci && npm run lint && npm run typecheck && npm run build`
 - **Swagger / OpenAPI:** após a spec `001`, disponível localmente em `/swagger-ui.html` e `/v3/api-docs` (descrições em PT-BR; nomes/campos em inglês; exemplos apenas com dados sintéticos).
+- **Contrato de saúde previsto na spec `001` (ainda não implementado):** `GET /api/v1/health` retorna `200` sem consultar o banco; `GET /actuator/health` é atendido por um adaptador MVC sobre a agregação `HealthEndpoint` do Actuator, retorna `200` somente com `status: UP` quando pronto e `503` como `application/problem+json` quando a prontidão falha, com título `Serviço indisponível` e detalhe `A aplicação não está pronta para atender solicitações.`. A exposição HTTP nativa do endpoint `health` fica excluída; detalhes dos componentes não são expostos.
 
 ### Variáveis de Ambiente Planejadas (nunca commitar valores reais)
 
@@ -106,11 +109,13 @@ flowchart LR
     D --> E["CI verde (main) + Deploy"]
 ```
 
+    Durante `/speckit-implement`, marque cada tarefa `[x]` somente após sua validação. Ao concluir cada fase, registre em `tasks.md` a data, as tarefas concluídas, as verificações executadas e o resultado; não inclua segredos, credenciais ou dados pessoais.
+
 ### Progresso das Specs
 
 | Spec | Título | Status |
 | --- | --- | --- |
-| `001` | [platform-bootstrap](./specs/001-platform-bootstrap/spec.md) | `Clarified — Ready for /speckit-plan` |
+| `001` | [platform-bootstrap](./specs/001-platform-bootstrap/spec.md) | Plan/tasks presentes; aguardando nova análise antes da implementação |
 | `002` | `identity-auth-lgpd` | Planejada |
 | `003` | `task-lists-and-tasks` | Planejada |
 | `004` | `gamification-engine` | Planejada |
@@ -134,7 +139,7 @@ flowchart LR
 
 ## 7. Documentação de Referência
 
-- [Constituição v1.2.0](./.specify/memory/constitution.md)
+- [Constituição v1.2.1](./.specify/memory/constitution.md)
 - [PRD](./docs/prd.md)
 - [ADR-0001 — Monólito Modular e Repositório](./docs/adr/0001-arquitetura-monolito-modular-e-repositorio.md)
 - [ADR-0002 — Persistência JDBC, Flyway, Atomicidade e Hard Delete](./docs/adr/0002-persistencia-flyway-e-ledger-atomico.md)

@@ -30,7 +30,9 @@ Instruções curtas e objetivas para **GitHub Copilot (IntelliJ + Spec Kit)** e 
 1. A spec já vem refinada do Gemini/Antigravity em `specs/NNN-feature/spec.md` (não sobrescrever com `/speckit-specify`).
 2. Rodar `/speckit-clarify` (obrigatório antes do plano; `/speckit-checklist` opcional como revisão) → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement`.
 3. **TDD obrigatório (Princípio VIII):** teste falhando referenciando `AC-*` no nome ou comentário → código mínimo → refatorar.
-4. No mesmo PR: atualizar **`README.md`** e **Swagger/OpenAPI** sempre que arquitetura, setup, rotas, DTOs, erros ou suboperadores mudarem (Princípio X).
+4. **Registro de execução obrigatório:** no `/speckit-implement`, marcar cada tarefa `[x]` em `tasks.md` somente depois de implementar e validar seus critérios; tarefas incompletas ou bloqueadas permanecem `[ ]`, com o bloqueio registrado.
+5. Ao concluir cada fase, registrar em `tasks.md` a data, os IDs concluídos, as verificações/comandos executados e o resultado. Não registrar segredos, credenciais ou dados pessoais nas evidências.
+6. No mesmo PR: atualizar **`README.md`** e **Swagger/OpenAPI** sempre que arquitetura, setup, rotas, DTOs, erros ou suboperadores mudarem (Princípio X).
 
 ---
 
