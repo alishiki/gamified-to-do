@@ -101,7 +101,7 @@ gamified-to-do/
 ```mermaid
 flowchart LR
     A["Gemini / Antigravity"] -->|"PRD, ADRs e specs/NNN/spec.md (AC-*)"| B["IntelliJ IDEA + GitHub Copilot"]
-    B -->|"/speckit-plan -> /speckit-tasks -> /speckit-analyze"| C["/speckit-implement (TDD por AC-*)"]
+    B -->|"/speckit-clarify -> /speckit-plan -> /speckit-tasks -> /speckit-analyze"| C["/speckit-implement (TDD por AC-*)"]
     C --> D["README.md + OpenAPI atualizados no mesmo PR"]
     D --> E["CI verde (main) + Deploy"]
 ```
@@ -110,7 +110,7 @@ flowchart LR
 
 | Spec | Título | Status |
 | --- | --- | --- |
-| `001` | [platform-bootstrap](./specs/001-platform-bootstrap/spec.md) | `Ready for Spec Kit` |
+| `001` | [platform-bootstrap](./specs/001-platform-bootstrap/spec.md) | `Clarified — Ready for /speckit-plan` |
 | `002` | `identity-auth-lgpd` | Planejada |
 | `003` | `task-lists-and-tasks` | Planejada |
 | `004` | `gamification-engine` | Planejada |

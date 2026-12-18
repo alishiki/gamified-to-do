@@ -67,7 +67,7 @@ Os fluxos centrais envolvem operações financeiras internas (crédito de XP/moe
 
 6. **Pool HikariCP e resiliência ao *scale-to-zero* do Neon Free:**
    - `maximum-pool-size: 4` (mantido dentro da faixa 3–5 do Princípio IV).
-   - `minimum-idle: 1` (ou `0` caso queiramos economizar *CU-hours* no Neon quando ocioso — calibrar em `008-polish-e2e-and-deploy`).
+   - `minimum-idle: 1` (alinhado ao [ADR-0005](./0005-stack-dependencias-e-free-tier.md); eventual ajuste para `0` para economizar *CU-hours* no Neon quando ocioso fica sujeito a revisão em `008-polish-e2e-and-deploy`).
    - `connection-timeout: 15000` (15 s) para tolerar reativação de compute do Neon sem erro 500 imediato.
    - `sslmode=require` obrigatório em produção.
 
@@ -85,4 +85,4 @@ Os fluxos centrais envolvem operações financeiras internas (crédito de XP/moe
 
 - **Positivas:** uso mínimo de memória, desempenho previsível, proteção estrutural contra saldo negativo/duplicidade e conformidade simples e auditável com exclusão LGPD em cascata.
 - **Custos / Atenções:** exige escrita disciplinada de SQL e `RowMapper`s e testes de integração obrigatórios contra PostgreSQL real no `ci.yml` (Princípio VIII).
-- **Nota de compatibilidade com Spring Modulith 2.2:** o `spring-modulith-starter-jdbc` cria sua própria tabela `event_publication` via Flyway/auto-config; nenhum dado pessoal sensível (como título de tarefa ou e-mail) deve ser serializado em payloads de eventos persistidos — enviar apenas IDs (`userId`, `taskId`, `subtaskId`, `listId`) e atributos de domínio (`category`, `effortBand`), ou limpar publicações vinculadas na exclusão LGPD.
+- **Nota de compatibilidade com Spring Modulith 2.2 (atualizada em `2026-12-18`, spec `001`):** a tabela técnica `event_publication` é criada explicitamente via migração Flyway (`V0001__platform_event_publication.sql`, conferindo na implementação o DDL exato esperado pelo `spring-modulith-starter-jdbc` `2.2.0`), com `spring.modulith.events.jdbc.schema-initialization.enabled=false` (Princípio V). Nenhum dado pessoal sensível (como título de tarefa ou e-mail) deve ser serializado em payloads de eventos persistidos — enviar apenas IDs (`userId`, `taskId`, `subtaskId`, `listId`) e atributos de domínio (`category`, `effortBand`), ou limpar publicações vinculadas na exclusão LGPD.

@@ -28,7 +28,7 @@ Instruções curtas e objetivas para **GitHub Copilot (IntelliJ + Spec Kit)** e 
 ## 3. Fluxo Spec Kit no IntelliJ + Copilot
 
 1. A spec já vem refinada do Gemini/Antigravity em `specs/NNN-feature/spec.md` (não sobrescrever com `/speckit-specify`).
-2. Rodar `/speckit-clarify` ou `/speckit-checklist` (opcional, como revisão) → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement`.
+2. Rodar `/speckit-clarify` (obrigatório antes do plano; `/speckit-checklist` opcional como revisão) → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement`.
 3. **TDD obrigatório (Princípio VIII):** teste falhando referenciando `AC-*` no nome ou comentário → código mínimo → refatorar.
 4. No mesmo PR: atualizar **`README.md`** e **Swagger/OpenAPI** sempre que arquitetura, setup, rotas, DTOs, erros ou suboperadores mudarem (Princípio X).
 
