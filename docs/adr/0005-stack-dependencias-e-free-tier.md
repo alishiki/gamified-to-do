@@ -79,7 +79,18 @@ Versões exatas serão travadas no primeiro `npm install` da `spec 001` (sem `^`
 - `ci.yml` em PRs e pushes para `main`:
   - Backend: `./mvnw -B verify` (com `services.postgres` real em PostgreSQL 16/17 compatível com Neon).
   - Frontend: `npm ci && npm run lint && npm run typecheck && npm run build`.
-  - Segredos/dependências: `gitleaks` (ou action oficial equivalente fixada por SHA/versão) + `npm audit --omit=dev --audit-level=high` (ou alerta revisado).
+  - Segredos/dependências: `gitleaks` `8.30.1`, `npm audit --omit=dev --audit-level=high` com npm `11.12.1` e `osv-scanner` `2.8.0`, todos fixados no workflow; verificar as versões instaladas antes de executar os scanners. As versões foram verificadas nas [releases oficiais do gitleaks](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1) e do [osv-scanner](https://github.com/google/osv-scanner/releases/tag/v2.8.0), em 2026-12-18.
+
+#### Aprovação dos scanners de CI (Princípio XI)
+
+Esta decisão aprova explicitamente o uso dos binários `gitleaks` `8.30.1` e `osv-scanner` `2.8.0` no workflow, além do comando nativo `npm audit`. As versões devem permanecer exatas no CI; qualquer atualização exige nova aprovação conforme o Princípio XI.
+
+| Ferramenta | Justificativa técnica | Alternativas descartadas | Impacto aprovado |
+| --- | --- | --- | --- |
+| `gitleaks` `8.30.1` (MIT) | Detecta segredos introduzidos no repositório durante a verificação de CI, sem plugin de build. | Revisão manual não é repetível nem suficiente como barreira automatizada; GitHub secret scanning depende de disponibilidade/configuração do recurso no plano do repositório. | Gratuito e executado somente no CI; sem consumo de RAM do runtime, sem alteração de imagem Docker e sem dependência/plugin em `pom.xml` ou `package.json`. Aumenta a detecção preventiva de credenciais; analisar o conteúdo versionado, nunca enviar credenciais ao scanner. |
+| `osv-scanner` `2.8.0` (Apache-2.0) | Verifica vulnerabilidades conhecidas nos manifests Maven e lockfile npm numa única etapa automatizada, incluindo o ecossistema Maven. | `npm audit` cobre apenas npm; análise manual ou verificações isoladas por ecossistema não fornecem a mesma cobertura integrada no CI. | Gratuito e executado somente no CI; pode consumir minutos de runner e consultar advisories públicos OSV usando identificadores/versões de dependências. Sem impacto no runtime e sem dependência/plugin em `pom.xml` ou `package.json`; não fornecer credenciais ou dados pessoais ao scanner. |
+
+O workflow deve baixar os binários oficiais nas versões acima, confirmar suas versões e executar `osv-scanner` sobre `backend/pom.xml` e `frontend/package-lock.json`. `gitleaks` verifica o conteúdo versionado. Nenhuma ferramenta é adicionada aos manifests Maven/npm nem à imagem de produção.
 
 ---
 
@@ -94,4 +105,4 @@ Versões exatas serão travadas no primeiro `npm install` da `spec 001` (sem `^`
 ## Consequências
 
 - **Positivas:** controle total de RAM, zero drift de Swagger/OpenAPI, custo zero de infraestrutura no MVP e governança explícita de licenças e dependências.
-- **Custos / Atenções:** confirmar tags exatas de imagem Docker Zulu 25 e starters modularizados do Boot 4.2 na execução da `spec 001` (sem alterar as versões principais aprovadas).
+- **Custos / Atenções:** confirmar tags exatas de imagem Docker Zulu 25 e starters modularizados do Boot 4.2 na execução da `spec 001` (sem alterar as versões principais aprovadas); os scanners aprovados consomem minutos de CI, mas não alteram o free-tier de produção nem os manifests de dependências.

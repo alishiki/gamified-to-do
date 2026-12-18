@@ -54,8 +54,8 @@
 - [ ] T018 [P] [US1] Criar `backend/src/test/java/org/gamifiedtodo/ModularityTests.java` referenciando `AC-002` e verificando `ApplicationModules.of(GamifiedTodoApplication.class).verify()`
 - [ ] T019 [P] [US1] Criar teste de integração AC-001/AC-003 em `backend/src/test/java/org/gamifiedtodo/PlatformBootstrapIntegrationTests.java` para build, Flyway, `event_publication` e isolamento da tabela técnica
 - [ ] T020 [P] [US1] Criar testes MVC de AC-004 em `backend/src/test/java/org/gamifiedtodo/shared/web/ProblemDetailIntegrationTests.java` para `/api/v1/health`, rota não liberada `403` e `404` com `application/problem+json`
-- [ ] T021 [P] [US1] Criar testes de AC-005 em `backend/src/test/java/org/gamifiedtodo/shared/web/OpenApiIntegrationTests.java` para `/v3/api-docs`, Swagger fora de `prod` e bloqueio em `prod`
-- [ ] T022 [P] [US1] Criar teste de AC-006 em `backend/src/test/java/org/gamifiedtodo/shared/web/CorsIntegrationTests.java` para origem exata permitida e origem não autorizada
+- [ ] T021 [P] [US1] Criar testes de AC-005 em `backend/src/test/java/org/gamifiedtodo/shared/web/OpenApiIntegrationTests.java`: validar `/v3/api-docs` com `200` e `application/json`; confirmar que as respostas `400`, `403`, `404` e `500` documentam `application/problem+json` e referenciam o schema `ProblemDetail` com os campos `type`, `title`, `status`, `detail` e `instance`; em `prod`, confirmar `403`, `application/problem+json` e campos RFC 9457 no bloqueio de `/v3/api-docs` e Swagger.
+- [ ] T022 [P] [US1] Criar teste de AC-006 em `backend/src/test/java/org/gamifiedtodo/shared/web/CorsIntegrationTests.java` que valide no preflight a origem exata permitida, rejeição de origem não autorizada, `Access-Control-Allow-Credentials: true` para a permitida e ausência de `*` em todos os cabeçalhos `Access-Control-*` aplicáveis.
 - [ ] T023 [P] [US1] Criar teste de AC-007 em `backend/src/test/java/org/gamifiedtodo/shared/web/ProductionConfigurationTests.java` para fail-fast com variáveis obrigatórias ausentes
 
 ### Implementação para User Story 1
@@ -66,7 +66,7 @@
 - [ ] T027 [P] [US1] Implementar `backend/src/main/java/org/gamifiedtodo/shared/web/ProblemDetailAccessDeniedHandler.java` delegando o mesmo formatador RFC 9457 usado pelo `GlobalExceptionHandler`
 - [ ] T028 [P] [US1] Completar a configuração do Spring Security em `backend/src/main/java/org/gamifiedtodo/shared/web/SecurityConfig.java` para permitir somente os endpoints públicos definidos por AC-004/AC-005
 - [ ] T029 [P] [US1] Configurar CORS exato em `backend/src/main/java/org/gamifiedtodo/shared/web/SecurityConfig.java` com `APP_ALLOWED_ORIGINS` e `allowCredentials=true`
-- [ ] T030 [P] [US1] Atualizar `specs/001-platform-bootstrap/contracts/openapi.yaml` para os endpoints/erros de saúde entregues, mantendo nomes ingleses e descrições PT-BR
+- [ ] T030 [P] [US1] Atualizar `specs/001-platform-bootstrap/contracts/openapi.yaml` documentando os endpoints de saúde e respostas `400`, `403`, `404` e `500`, cada uma com `Content-Type: application/problem+json` e referência ao schema reutilizável `ProblemDetail` (campos `type`, `title`, `status`, `detail`, `instance`); manter nomes/campos e exemplos sintéticos em inglês, descrições em PT-BR e alinhar o contrato às asserções de AC-005.
 - [ ] T031 [US1] Validar a migração `V0001__platform_event_publication.sql` contra PostgreSQL real e o DDL compatível com Spring Modulith 2.2.0, sem criar tabelas de negócio
 - [ ] T032 [US1] Ajustar `backend/pom.xml` e a configuração Flyway/JDBC para que `./mvnw.cmd -B verify` passe com PostgreSQL real
 - [ ] T033 [US1] Executar `backend/mvnw.cmd -B verify` e corrigir falhas dos testes AC-001 a AC-007
@@ -106,17 +106,17 @@
 
 - [ ] T042 [US3] Criar `backend/Dockerfile` multi-stage com Zulu Java 25, Maven 3.9.16, usuário não-root e flags JVM obrigatórias
 - [ ] T043 [P] [US3] Configurar `-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError -Djava.security.egd=file:/dev/./urandom` no `backend/Dockerfile`
-- [ ] T044 [P] [US3] Criar `.github/workflows/ci.yml` disparado em PR e push para `main`
+- [ ] T044 [P] [US3] Criar `.github/workflows/ci.yml` disparado em PR e push para `main`; configurar o setup do Node para ler `frontend/.nvmrc` (`24.15.0`) e fixar npm `11.12.1` antes dos passos frontend
 - [ ] T045 [US3] Configurar no CI PostgreSQL real como *service container* e executar `cd backend && .\mvnw.cmd -B verify` em runner Windows ou o comando Linux equivalente compatível
-- [ ] T046 [P] [US3] Configurar no CI os passos frontend `npm ci`, `npm run lint`, `npm run typecheck` e `npm run build`
-- [ ] T047 [P] [US3] Fixar e validar no CI o binário `gitleaks` por versão para verificação de segredos
+- [ ] T046 [P] [US3] Configurar no CI os passos frontend `npm ci`, `npm run lint`, `npm run typecheck` e `npm run build`; antes deles, verificar `node --version` = `v24.15.0` e `npm --version` = `11.12.1`, falhando explicitamente se houver divergência
+- [ ] T047 [P] [US3] Fixar `gitleaks` `8.30.1` no CI, instalar o binário oficial e validar a versão executada antes da verificação de segredos
 - [ ] T048 [P] [US3] Configurar no CI `npm audit --omit=dev --audit-level=high` e documentar o comportamento para advisory sem fix upstream
-- [ ] T049 [P] [US3] Fixar e validar no CI `osv-scanner` por versão para `backend/pom.xml` e `frontend/package-lock.json`
+- [ ] T049 [P] [US3] Fixar `osv-scanner` `2.8.0` no CI, instalar o binário oficial e validar a versão executada antes de analisar `backend/pom.xml` e `frontend/package-lock.json`
 - [ ] T050 [US3] Garantir que nenhuma credencial seja registrada em logs ou arquivos; aceitar apenas GitHub Secrets/Environments no `.github/workflows/ci.yml`
 - [ ] T051 [US3] Atualizar `README.md` com árvore backend/frontend, setup Windows, variáveis de ambiente, Docker, CI e status da spec 001
 - [ ] T052 [P] [US3] Atualizar `specs/001-platform-bootstrap/quickstart.md` com PostgreSQL local em um comando e passos de setup/teste backend/frontend
 - [ ] T053 [US3] Validar `backend/pom.xml` e `frontend/package.json` contra exclusivamente as dependências e versões do ADR-0005
-- [ ] T054 [US3] Construir `docker build -t gamified-to-do backend` e inspecionar usuário, flags e ausência de segredos/artefatos de desenvolvimento
+- [ ] T054 [US3] Construir `docker build -t gamified-to-do backend`, inspecionar usuário não-root, flags e ausência de segredos/artefatos de desenvolvimento; iniciar o container com PostgreSQL e variáveis locais de teste disponíveis, iniciar o cronômetro no `docker run` e consultar `http://localhost:18080/api/v1/health` a cada 1 s (timeout por chamada de até 2 s), por no máximo 60 s. Aprovar somente HTTP 200 com `status=UP` e `service=gamified-to-do`; registrar o tempo decorrido, falhar explicitamente ao atingir 60 s e parar/remover o container após o teste.
 
 **Checkpoint**: todas as user stories devem estar entregues e protegidas pelo CI.
 
@@ -130,7 +130,7 @@
 - [ ] T056 [P] Verificar que o backend não expõe `/actuator/env`, `/actuator/beans`, `/actuator/mappings` ou outros endpoints sensíveis
 - [ ] T057 Validar que não existem tabelas de negócio nem dados pessoais na migração `V0001__platform_event_publication.sql`
 - [ ] T058 Comparar `README.md`, `specs/001-platform-bootstrap/contracts/openapi.yaml` e implementação backend/frontend; corrigir divergências
-- [ ] T059 Executar o fluxo final documentado em `specs/001-platform-bootstrap/quickstart.md` e confirmar os critérios AC-001 a AC-015
+- [ ] T059 Executar o fluxo final documentado em `specs/001-platform-bootstrap/quickstart.md` e confirmar os critérios AC-001 a AC-015; para AC-011/SC-003, repetir o teste do container com PostgreSQL disponível, iniciar o cronômetro no `docker run` e fazer polling de `http://localhost:18080/api/v1/health` a cada 1 s (timeout por chamada de até 2 s), por no máximo 60 s. Confirmar HTTP 200 e JSON `{"status":"UP","service":"gamified-to-do"}` antes do limite, registrar o tempo e falhar explicitamente se excedido.
 
 ---
 

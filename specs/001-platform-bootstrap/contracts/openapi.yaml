@@ -21,6 +21,14 @@ paths:
               example:
                 status: UP
                 service: gamified-to-do
+        "400":
+          $ref: "#/components/responses/BadRequestProblem"
+        "403":
+          $ref: "#/components/responses/ForbiddenProblem"
+        "404":
+          $ref: "#/components/responses/NotFoundProblem"
+        "500":
+          $ref: "#/components/responses/InternalServerErrorProblem"
   /actuator/health:
     get:
       operationId: getReadinessHealth
@@ -42,6 +50,14 @@ paths:
                       - UP
               example:
                 status: UP
+        "400":
+          $ref: "#/components/responses/BadRequestProblem"
+        "403":
+          $ref: "#/components/responses/ForbiddenProblem"
+        "404":
+          $ref: "#/components/responses/NotFoundProblem"
+        "500":
+          $ref: "#/components/responses/InternalServerErrorProblem"
 components:
   schemas:
     ApiHealth:
@@ -57,3 +73,86 @@ components:
         service:
           type: string
           const: gamified-to-do
+    ProblemDetail:
+      type: object
+      description: Detalhe de erro HTTP no formato RFC 9457, sem informações internas.
+      required:
+        - type
+        - title
+        - status
+        - detail
+        - instance
+      properties:
+        type:
+          type: string
+          format: uri-reference
+          description: URI que identifica o tipo do problema.
+          example: https://gamified-to-do.example/problems/forbidden
+        title:
+          type: string
+          description: Resumo curto e legível do tipo de problema.
+          example: Forbidden
+        status:
+          type: integer
+          minimum: 100
+          maximum: 599
+          description: Código HTTP associado a esta ocorrência.
+          example: 403
+        detail:
+          type: string
+          description: Explicação segura e legível desta ocorrência, sem detalhes internos.
+          example: The requested route is not allowed.
+        instance:
+          type: string
+          format: uri-reference
+          description: URI que identifica esta ocorrência específica do problema.
+          example: /api/v1/health
+  responses:
+    BadRequestProblem:
+      description: A requisição é inválida.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetail"
+          example:
+            type: https://gamified-to-do.example/problems/bad-request
+            title: Bad Request
+            status: 400
+            detail: The request contains invalid values.
+            instance: /api/v1/health
+    ForbiddenProblem:
+      description: O acesso à rota não está autorizado.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetail"
+          example:
+            type: https://gamified-to-do.example/problems/forbidden
+            title: Forbidden
+            status: 403
+            detail: The requested route is not allowed.
+            instance: /api/v1/health
+    NotFoundProblem:
+      description: A rota ou recurso solicitado não foi encontrado.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetail"
+          example:
+            type: https://gamified-to-do.example/problems/not-found
+            title: Not Found
+            status: 404
+            detail: The requested resource was not found.
+            instance: /api/v1/health
+    InternalServerErrorProblem:
+      description: Ocorreu um erro interno sem exposição de detalhes de implementação.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetail"
+          example:
+            type: https://gamified-to-do.example/problems/internal-error
+            title: Internal Server Error
+            status: 500
+            detail: An unexpected error occurred.
+            instance: /api/v1/health
