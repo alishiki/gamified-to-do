@@ -7,7 +7,7 @@
 **Base legal principal:** Lei nº 13.709/2018 (LGPD)
 
 > [!NOTE]
-> Este documento é um **rascunho técnico de produto** alinhado à Constituição v1.1.0 e ao [ADR-0004](../adr/0004-autenticacao-seguranca-e-lgpd.md). Antes de abrir o serviço publicamente em produção comercial, recomenda-se revisão por profissional jurídico (e preenchimento dos dados oficiais de identificação e contato do controlador).
+> Este documento é um **rascunho técnico de produto** alinhado à Constituição v1.2.0 e ao [ADR-0004](../adr/0004-autenticacao-seguranca-e-lgpd.md). Antes de abrir o serviço publicamente em produção comercial, recomenda-se revisão por profissional jurídico (e preenchimento dos dados oficiais de identificação e contato do controlador).
 
 ---
 

@@ -3,7 +3,7 @@
 **Status:** Accepted  
 **Data:** 2026-12-18  
 **Decisores:** Usuária (product owner) + refinamento SDD (Gemini/Antigravity)  
-**Constituição:** Princípios I, II, III, IV
+**Constituição:** Princípios I, II, III, IV, XII
 
 ---
 
@@ -25,11 +25,18 @@ Além disso, o repositório atual nasceu com `pom.xml` e `src/main/java/org/game
    - `avatar` — catálogo e inventário de cosméticos 2D, estado JSON em camadas e falas/poses determinísticas.
    - `shop` — Loja de Roupas, Loja de Sementes & Aceleradores, Loja de Dopamina (catálogo por usuária + resgates) e histórico de compras.
 
-2. **Pacote compartilhado mínimo (`shared` opcional via *open* ou infraestrutura transversal):** apenas utilitários técnicos sem domínio (ex.: handler global `ProblemDetail`, configuração de relógio UTC `Clock`, validação/OpenAPI). Nenhum repositório ou regra de negócio vive em `shared`.
+2. **Pacote compartilhado mínimo (`shared`):** apenas utilitários técnicos sem domínio — destacando-se o handler global de erros com **`@RestControllerAdvice`** (`GlobalExceptionHandler` emitindo `ProblemDetail` RFC 9457), configuração de relógio UTC (`Clock`) e metadados OpenAPI. Nenhum repositório ou regra de negócio vive em `shared`.
+
+   **Convenção interna de pacotes (por módulo):**
+   - `org.gamifiedtodo.<module>` — API pública do módulo (serviços concretos públicos, DTOs/records de entrada e saída, eventos de domínio e eventuais SPIs com múltiplas implementações reais).
+   - `org.gamifiedtodo.<module>.internal` — controllers REST, repositórios JDBC, `RowMapper`s, regras internas e adaptadores (não acessíveis por outros módulos; verificado pelo Spring Modulith `2.2.0`).
+   - **DIP / YAGNI (Princípio XII):** **não** criar interfaces `1:1` para serviços internos de um único módulo sem integração externa nem variação real prevista. Interfaces são reservadas a:
+     - integrações externas com substituição real (ex.: `EmailSender` em `identity`, com adaptador HTTPS para **Resend Free** em produção e *stub* em `local`/`test`);
+     - contratos com múltiplas implementações reais entre módulos para evitar ciclos (`UserOnboardingContributor` e `UserDataPort`, implementados pelos módulos de domínio).
 
 3. **Grafo de dependências acíclico (DAG) obrigatório:**
    - `tasks` publica eventos de domínio (`SubtaskCompletedEvent`, `TaskCompletedEvent`, `ListCompletedEvent`) consumidos por `gamification` via `@ApplicationModuleListener` (ou listener transacional no mesmo commit usando o suporte do Spring Modulith 2.2 — ver nota abaixo).
-   - `shop` consome apenas interfaces públicas (APIs nomeadas) de `gamification` (débito atômico de moedas/medalhas), `garden` (conceder semente/acelerador) e `avatar` (desbloquear cosmético).
+   - `shop` consome apenas as **APIs públicas** (classes de serviço concretas expostas na raiz do módulo, sem interfaces `1:1` especulativas) de `gamification` (débito atômico de moedas/medalhas), `garden` (conceder semente/acelerador) e `avatar` (desbloquear cosmético).
    - `gamification`, `garden`, `avatar` e `tasks` **não** conhecem `shop` nem acessam tabelas ou repositórios de outros módulos.
    - Para **onboarding** (sementes iniciais, cosméticos base, catálogo padrão de Dopamina) e **direitos LGPD (art. 18 — exportação e exclusão em cascata)**, `identity` define portas SPI (`UserOnboardingContributor` e `UserDataPort`) implementadas pelos demais módulos. Isso mantém a direção de dependência acíclica e evita que `identity` importe serviços internos de cada domínio.
    - A integridade das fronteiras é validada automaticamente por teste JUnit (`ApplicationModules.of(GamifiedTodoApplication.class).verify()`).
@@ -37,9 +44,9 @@ Além disso, o repositório atual nasceu com `pom.xml` e `src/main/java/org/game
 ```mermaid
 flowchart TD
     tasks["tasks"] -->|"eventos: Subtask/Task/ListCompleted"| gamification["gamification"]
-    shop["shop"] -->|"interface: WalletCommandPort"| gamification
-    shop -->|"interface: GardenInventoryPort"| garden["garden"]
-    shop -->|"interface: AvatarCosmeticPort"| avatar["avatar"]
+    shop["shop"] -->|"API publica: WalletCommandService"| gamification
+    shop -->|"API publica: GardenInventoryService"| garden["garden"]
+    shop -->|"API publica: AvatarCosmeticService"| avatar["avatar"]
     tasks -->|"implementa SPI"| identity["identity (auth + SPI onboarding/LGPD)"]
     gamification -->|"implementa SPI"| identity
     garden -->|"implementa SPI"| identity
@@ -47,7 +54,7 @@ flowchart TD
     shop -->|"implementa SPI"| identity
 ```
 
-> **Nota sobre consistência imediata na UX:** eventos entre `tasks` e `gamification` devem concluir de forma **transacional e confiável**. Quando o cliente conclui uma subtarefa e quer receber o novo XP/moedas/medalhas na mesma resposta, a coordenação ocorrerá de forma síncrona dentro da mesma transação via evento `ApplicationEventPublisher` (listener `@EventListener` síncrono transacional ou `WalletCommandPort` registrado como evento persistido no **Spring Modulith 2.2**). A escolha exata (síncrona transacional vs `event_publication` outbox) será travada em `specs/004-gamification-engine/plan.md`, mantendo **atomicidade total** exigida pelo Princípio V.
+> **Nota sobre consistência imediata na UX:** eventos entre `tasks` e `gamification` devem concluir de forma **transacional e confiável**. Quando o cliente conclui uma subtarefa e quer receber o novo XP/moedas/medalhas na mesma resposta, a coordenação ocorrerá de forma síncrona dentro da mesma transação via evento `ApplicationEventPublisher` (listener `@EventListener` síncrono transacional ou `WalletCommandService` registrado como evento persistido no **Spring Modulith 2.2**). A escolha exata (síncrona transacional vs `event_publication` outbox) será travada em `specs/004-gamification-engine/plan.md`, mantendo **atomicidade total** exigida pelo Princípio V.
 
 4. **Layout do monorepo:** pastas separadas `backend/` e `frontend/`, preservando `.specify/`, `.github/`, `docs/` e `specs/` na raiz:
    ```text

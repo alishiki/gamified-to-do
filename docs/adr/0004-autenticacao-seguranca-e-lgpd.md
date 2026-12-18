@@ -3,7 +3,7 @@
 **Status:** Accepted  
 **Data:** 2026-12-18  
 **Decisores:** Usuária (product owner) + refinamento SDD (Gemini/Antigravity)  
-**Constituição:** Princípios V, VI, VII, VIII, XI
+**Constituição:** Princípios V, VI, VII, VIII, XI, XII
 
 ---
 
@@ -40,7 +40,7 @@ O `gamified-to-do` atende usuárias autenticadas pela web em arquitetura *cross-
 ### 3. Provedor de E-mail Transacional (4º Suboperador)
 
 - **Escolha:** **Resend Free** (plano gratuito: até **3.000 e-mails/mês**, **100 e-mails/dia**, até 3 domínios verificados).
-- **Integração sem SDK extra (Princípio XI):** chamadas HTTPS diretas à API REST do Resend via cliente HTTP nativo do Spring (`RestClient`).
+- **Integração sem SDK extra (Princípio XI) e DIP justificado (Princípio XII):** por ser uma integração externa com substituição real entre ambientes, `identity` expõe a interface `EmailSender`, com adaptador HTTPS via `RestClient` nativo do Spring em produção e adaptador *stub* nos perfis `local`/`test`.
 - **Uso estritamente transacional:** apenas verificação de e-mail e redefinição de senha (zero e-mail marketing sem opt-in separado e revogável).
 - **Fallback local/testes:** em perfis `local`/`test`, um adaptador `Logging/NoOp` ou *stub* sintético impede envio real durante desenvolvimento e CI.
 
