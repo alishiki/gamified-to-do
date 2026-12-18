@@ -3,7 +3,7 @@
 Aplicação web de **lista de tarefas gamificada saudável** construída com **Spec-Driven Development (SDD)**, backend centralizador em **Java 25 + Spring Boot 4.2 + Spring Modulith 2.2** e frontend leve em **React + TypeScript + Vite** com SVGs em camadas.
 
 > [!NOTE]
-> **Estado atual do projeto:** Fundação SDD concluída (Constituição v1.1.0, PRD, ADRs `0001`–`0006`, documentos LGPD e primeira spec `001-platform-bootstrap`). A implementação de código ocorre no **IntelliJ IDEA** via **GitHub Copilot + GitHub Spec Kit**, a partir de `specs/001-platform-bootstrap/spec.md`.
+> **Estado atual do projeto:** Fundação SDD concluída (Constituição v1.2.0, PRD, ADRs `0001`–`0006`, documentos LGPD e primeira spec `001-platform-bootstrap`). A implementação de código ocorre no **IntelliJ IDEA** via **GitHub Copilot + GitHub Spec Kit**, a partir de `specs/001-platform-bootstrap/spec.md`.
 
 ---
 
@@ -22,9 +22,9 @@ flowchart LR
 ```mermaid
 flowchart TD
     tasks["tasks (listas, tarefas, subtarefas)"] -->|"eventos de dominio"| gamification["gamification (XP, moedas, medalhas, niveis, ledgers)"]
-    shop["shop (roupas, sementes, dopamina)"] -->|"interface publica"| gamification
-    shop -->|"interface publica"| garden["garden (slots, plantas, aceleradores, frases)"]
-    shop -->|"interface publica"| avatar["avatar (SVG camadas JSON, falas)"]
+    shop["shop (roupas, sementes, dopamina)"] -->|"API publica"| gamification
+    shop -->|"API publica"| garden["garden (slots, plantas, aceleradores, frases)"]
+    shop -->|"API publica"| avatar["avatar (SVG camadas JSON, falas)"]
     tasks -->|"SPI onboarding / LGPD"| identity["identity (auth, JWT, refresh, e-mail, LGPD)"]
     gamification -->|"SPI onboarding / LGPD"| identity
     garden -->|"SPI onboarding / LGPD"| identity
@@ -56,7 +56,7 @@ gamified-to-do/
 ├── .github/
 │   ├── skills/              # Skills Spec Kit (GitHub Copilot)
 │   └── workflows/ci.yml     # CI (a ser criado na spec 001)
-├── .specify/                # Constituição v1.1.0, templates e scripts SDD
+├── .specify/                # Constituição v1.2.0, templates e scripts SDD
 ├── backend/                 # Movido da raiz na spec 001 (org.gamifiedtodo)
 ├── frontend/                # Criado na spec 001 (React + TS + Vite)
 ├── docs/
@@ -134,7 +134,7 @@ flowchart LR
 
 ## 7. Documentação de Referência
 
-- [Constituição v1.1.0](./.specify/memory/constitution.md)
+- [Constituição v1.2.0](./.specify/memory/constitution.md)
 - [PRD](./docs/prd.md)
 - [ADR-0001 — Monólito Modular e Repositório](./docs/adr/0001-arquitetura-monolito-modular-e-repositorio.md)
 - [ADR-0002 — Persistência JDBC, Flyway, Atomicidade e Hard Delete](./docs/adr/0002-persistencia-flyway-e-ledger-atomico.md)

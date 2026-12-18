@@ -70,6 +70,12 @@
 - Proibido adicionar, importar, substituir, atualizar ou remover qualquer dependência ou versão explícita nos manifestos (`pom.xml`, `package.json`, `Dockerfile`, workflows CI) sem **aprovação prévia da usuária** em spec, `plan.md` ou ADR.
 - Toda proposta exige: justificativa técnica, alternativas nativas/mais leves descartadas, impacto (bundle/imagem, memória/*free-tier*, compatibilidade, licença, segurança e privacidade/LGPD) e versão exata fixada. Priorizar recursos já presentes na stack oficial.
 
+### XII. SOLID, Clean Code e YAGNI
+- **Responsabilidade única e código limpo:** manter classes e métodos pequenos, coesos e com responsabilidade única (**SRP**), nomes claros e sem lógica duplicada (**DRY**).
+- **Tratamento global de erros:** centralizar o mapeamento de exceções para `ProblemDetail` (RFC 9457) via `@RestControllerAdvice`, evitando `try/catch` repetitivos nos controladores e vazamento de detalhes internos.
+- **Inversão de dependências sem especulação (DIP / YAGNI):** criar interfaces ou portas apenas para **integrações externas** ou **variação real prevista** (incluindo contratos multi-módulo necessários para evitar ciclos); proibido criar abstrações especulativas ou interfaces `1:1` sem necessidade comprovada.
+- **Localização de detalhes estruturais:** convenções de pacotes e exemplos de estrutura ficam em `docs/adr/` e `AGENTS.md`, não nesta constituição.
+
 ## Referências (não duplicar aqui)
 - **Produto, entidades e fases do MVP:** `docs/prd.md`
 - **Visão geral, setup, stack, deploy e fluxos/suboperadores LGPD:** `README.md`
@@ -79,10 +85,10 @@
 
 ## Execução & Definição de Pronto (DoD)
 - **Ambiguidade:** parar e perguntar antes de assumir regra de negócio, base legal/coleta LGPD, alterar contrato ou adicionar dependência.
-- **DoD:** build e `ci.yml` verdes, testes `AC-*` (unitários, integração e fronteiras modulares, com dados sintéticos) passando, **`README.md` e Swagger/OpenAPI atualizados**, e restrições de segurança, **LGPD** e *free-tier* preservadas.
+- **DoD:** build e `ci.yml` verdes, testes `AC-*` (unitários, integração e fronteiras modulares, com dados sintéticos) passando, **`README.md` e Swagger/OpenAPI atualizados**, e restrições de segurança, **LGPD**, *free-tier* e **SOLID/Clean Code/YAGNI** preservadas.
 
 ## Governance
 - Esta constituição prevalece sobre sugestões ad-hoc de agentes.
 - Mudanças seguem **SemVer** (`MAJOR` incompatível, `MINOR` novo princípio/seção, `PATCH` ajuste textual) e atualizam `Last Amended`.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-18
+**Version**: 1.2.0 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-18

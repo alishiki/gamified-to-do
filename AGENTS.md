@@ -18,7 +18,8 @@ Instruções curtas e objetivas para **GitHub Copilot (IntelliJ + Spec Kit)** e 
 - **Idioma (Princípio I):**
   - **Inglês:** código, pacotes (`org.gamifiedtodo`), classes, métodos, rotas `/api/v1/...`, DTOs/JSON, tabelas/colunas SQL e nomes de testes.
   - **Português (BR):** docs (`README.md`, PRD, specs, ADRs), critérios `AC-*`, descrições OpenAPI/Swagger, comentários, mensagens `ProblemDetail` e textos de UI.
-- **Fronteiras (Princípio III):** apenas 6 módulos Spring Modulith (`identity`, `tasks`, `gamification`, `garden`, `avatar`, `shop`). Proibido acessar repositório/tabela de outro módulo; respeitar o DAG do `ADR-0001`.
+- **Fronteiras e pacotes (Princípios III e XII / ADR-0001):** apenas 6 módulos Spring Modulith (`identity`, `tasks`, `gamification`, `garden`, `avatar`, `shop`). Proibido acessar repositório/tabela de outro módulo; respeitar o DAG do `ADR-0001`. Convenção por módulo: raiz `org.gamifiedtodo.<module>` (API pública, DTOs e eventos), `...<module>.internal` (controllers, repositórios e lógica interna) e `org.gamifiedtodo.shared.web` (`@RestControllerAdvice` global).
+- **SOLID, Clean Code e YAGNI (Princípio XII):** classes e métodos pequenos com responsabilidade única (**SRP**), sem lógica duplicada (**DRY**), tratamento global de erros via `@RestControllerAdvice` (`ProblemDetail` RFC 9457) e interfaces/portas **somente** para integrações externas ou variação real prevista (zero interfaces `1:1` especulativas).
 - **Persistência (ADR-0002):** `NamedParameterJdbcTemplate` + migrations Flyway imutáveis + `@Transactional` + `WHERE user_id = :userId` + `ON DELETE CASCADE` para *hard delete* LGPD.
 - **Dados sintéticos (Princípio VII):** **nunca** inserir e-mails reais, nomes civis, senhas, tokens, dumps ou logs reais em prompts, specs, exemplos Swagger, commits ou testes (usar `@sintetico.test` / `example.com`).
 
@@ -51,4 +52,4 @@ Pare e peça confirmação da usuária se precisar:
 - adicionar, atualizar, substituir ou remover qualquer dependência ou versão fora do `ADR-0005` (Princípio XI);
 - alterar fórmula econômica, gatilho de medalha ou regra de nível (exige novo ADR);
 - tocar em coleta adicional de dados pessoais, retenção, compartilhamento, suboperador ou menores de 18 anos (Princípio VII);
-- desviar do escopo da `spec.md` ou das `tasks.md` aprovadas.
+- desviar do escopo da `spec.md` ou das `tasks.md` aprovadas, ou criar abstrações/interfaces especulativas fora do Princípio XII.
