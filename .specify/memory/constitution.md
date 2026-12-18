@@ -1,3 +1,12 @@
+<!--
+Sync Impact Report
+Version change: 1.2.0 -> 1.2.1
+Modified principles: I. Idioma e Nomenclatura (explicita o idioma dos artefatos SDD)
+Added sections: none
+Removed sections: none
+Follow-up TODOs: remover este relatório antes do commit.
+-->
+
 # gamified-to-do (Jardim de Tarefas) — Constitution
 
 ## Princípios (NON-NEGOTIABLE)
@@ -5,6 +14,7 @@
 ### I. Idioma e Nomenclatura
 - **Inglês:** código-fonte, classes, funções/métodos, variáveis, pacotes, rotas REST (`/api/v1/...`), schemas JSON, tabelas/colunas SQL e testes.
 - **Português (BR):** documentação (`README.md`, PRD, specs, ADRs e descrições do Swagger/OpenAPI), critérios `AC-*`, comentários, erros, exceções e textos de UI.
+- **Artefatos SDD:** títulos, orientações, narrativas, critérios e descrições em `spec.md`, `plan.md`, `research.md`, `data-model.md`, `tasks.md`, `quickstart.md`, checklists e contratos devem estar em Português (BR). Identificadores técnicos, nomes de arquivos, código, comandos, chaves/campos de API e SQL permanecem em inglês; esta regra não traduz nem altera o código.
 - O identificador do repositório e do projeto é `gamified-to-do`.
 
 ### II. Spec-Driven Development & Rastreabilidade
@@ -91,4 +101,4 @@
 - Esta constituição prevalece sobre sugestões ad-hoc de agentes.
 - Mudanças seguem **SemVer** (`MAJOR` incompatível, `MINOR` novo princípio/seção, `PATCH` ajuste textual) e atualizam `Last Amended`.
 
-**Version**: 1.2.0 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-18
+**Version**: 1.2.1 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-18

@@ -1,0 +1,59 @@
+openapi: 3.1.0
+info:
+  title: API do Jardim de Tarefas
+  description: Contrato inicial da API de saúde. A API é server-authoritative.
+  version: 1.0.0
+servers:
+  - url: /
+paths:
+  /api/v1/health:
+    get:
+      operationId: getApiHealth
+      summary: Verifica a disponibilidade da API
+      description: Verificação leve de liveness; não consulta o PostgreSQL.
+      responses:
+        "200":
+          description: API disponível.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiHealth"
+              example:
+                status: UP
+                service: gamified-to-do
+  /actuator/health:
+    get:
+      operationId: getReadinessHealth
+      summary: Verifica a prontidão da aplicação
+      description: Inclui a conexão PostgreSQL; detalhes dos componentes não são expostos.
+      responses:
+        "200":
+          description: Aplicação e dependências prontas.
+          content:
+            application/vnd.spring-boot.actuator.v3+json:
+              schema:
+                type: object
+                required:
+                  - status
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - UP
+              example:
+                status: UP
+components:
+  schemas:
+    ApiHealth:
+      type: object
+      required:
+        - status
+        - service
+      properties:
+        status:
+          type: string
+          enum:
+            - UP
+        service:
+          type: string
+          const: gamified-to-do
