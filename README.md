@@ -3,7 +3,7 @@
 Aplicação web de **lista de tarefas gamificada saudável** construída com **Spec-Driven Development (SDD)**, backend centralizador em **Java 25 + Spring Boot 4.2 + Spring Modulith 2.2** e frontend leve em **React + TypeScript + Vite** com SVGs em camadas.
 
 > [!NOTE]
-> **Estado atual do projeto:** Fundação SDD concluída (Constituição v1.2.1, PRD, ADRs `0001`–`0006`, documentos LGPD e primeira spec `001-platform-bootstrap`). A implementação de código ocorre no **IntelliJ IDEA** via **GitHub Copilot + GitHub Spec Kit**, a partir de `specs/001-platform-bootstrap/spec.md`.
+> **Estado atual do projeto:** fundação SDD e Fase 3 (US1 — backend modular e saúde da API) concluídas. As fases de frontend, Docker/CI e refinamento da spec `001-platform-bootstrap` permanecem pendentes. A implementação segue no **IntelliJ IDEA** via **GitHub Copilot + GitHub Spec Kit**.
 
 ---
 
@@ -59,8 +59,8 @@ gamified-to-do/
 │   ├── skills/              # Skills Spec Kit (GitHub Copilot)
 │   └── workflows/ci.yml     # CI (a ser criado na spec 001)
 ├── .specify/                # Constituição v1.2.1, templates e scripts SDD
-├── backend/                 # Movido da raiz na spec 001 (org.gamifiedtodo)
-├── frontend/                # Criado na spec 001 (React + TS + Vite)
+├── backend/                 # Java 25, Spring Boot, seis módulos e API de saúde
+├── frontend/                # Scaffold React + TypeScript + Vite
 ├── docs/
 │   ├── prd.md
 │   ├── adr/                 # 0001 a 0006 (Accepted)
@@ -77,19 +77,21 @@ gamified-to-do/
 
 - **Ferramentas:** Java `25` (Zulu para paridade com o container Docker), Maven Wrapper `3.9.16`, Node.js `24.15.0`, npm `11.12.1`, Docker (opcional para subir PostgreSQL local/imagem) e Git Bash (para scripts `.sh` do Spec Kit no Windows).
 - **Windows PowerShell (`ExecutionPolicy`):** se `npm` estiver bloqueado, use **`npm.cmd`** (ex.: `npm.cmd ci`, `npm.cmd run build`).
-- **Comandos oficiais (após concluir a spec `001`):**
+- **Comandos de validação:**
   - Backend: `cd backend && ./mvnw -B verify` (no PowerShell: `.\mvnw.cmd -B verify`)
   - Frontend: `cd frontend && npm ci && npm run lint && npm run typecheck && npm run build`
-- **Swagger / OpenAPI:** após a spec `001`, disponível localmente em `/swagger-ui.html` e `/v3/api-docs` (descrições em PT-BR; nomes/campos em inglês; exemplos apenas com dados sintéticos).
-- **Contrato de saúde previsto na spec `001` (ainda não implementado):** `GET /api/v1/health` retorna `200` sem consultar o banco; `GET /actuator/health` é atendido por um adaptador MVC sobre a agregação `HealthEndpoint` do Actuator, retorna `200` somente com `status: UP` quando pronto e `503` como `application/problem+json` quando a prontidão falha, com título `Serviço indisponível` e detalhe `A aplicação não está pronta para atender solicitações.`. A exposição HTTP nativa do endpoint `health` fica excluída; detalhes dos componentes não são expostos.
+- **Swagger / OpenAPI:** disponível em `/swagger-ui.html` e `/v3/api-docs` fora do perfil `prod` (descrições em PT-BR; nomes/campos em inglês; exemplos apenas com dados sintéticos).
+- **Saúde da API:** `GET /api/v1/health` retorna `200` sem consultar o banco. `GET /actuator/health` consulta a agregação `HealthEndpoint` do Actuator e retorna somente `status: UP` quando pronto ou `503 application/problem+json` com título `Serviço indisponível` quando não estiver pronto. A exposição HTTP nativa do Actuator para `health` fica excluída; o endpoint técnico é mantido somente para JMX e os detalhes dos componentes não são enviados na resposta HTTP.
 
 ### Variáveis de Ambiente Planejadas (nunca commitar valores reais)
 
 | Variável | Obrigatória em prod | Finalidade |
 | --- | --- | --- |
-| `SPRING_DATASOURCE_URL` | Sim | JDBC URL do PostgreSQL (`sslmode=require` em produção) |
-| `SPRING_DATASOURCE_USERNAME` | Sim | Usuário do banco |
-| `SPRING_DATASOURCE_PASSWORD` | Sim | Senha do banco |
+| `DB_HOST` | Sim | Host do PostgreSQL |
+| `DB_PORT` | Não (5432) | Porta do PostgreSQL |
+| `DB_NAME` | Sim | Nome do banco |
+| `DB_USERNAME` | Sim | Usuário do banco |
+| `DB_PASSWORD` | Sim | Senha do banco |
 | `APP_ALLOWED_ORIGINS` | Sim | Origem exata do frontend para CORS (nunca `*`) |
 | `JWT_SECRET` (ou par de chaves) | Sim (spec `002`) | Assinatura do *access token* JWT (15 min) |
 | `RESEND_API_KEY` | Sim (spec `002`) | Chave da API do Resend Free (perfil `local`/`test` usa stub) |
@@ -115,7 +117,7 @@ flowchart LR
 
 | Spec | Título | Status |
 | --- | --- | --- |
-| `001` | [platform-bootstrap](./specs/001-platform-bootstrap/spec.md) | Plan/tasks presentes; aguardando nova análise antes da implementação |
+| `001` | [platform-bootstrap](./specs/001-platform-bootstrap/spec.md) | Fase 3 (US1) concluída; frontend, Docker/CI e refinamento pendentes |
 | `002` | `identity-auth-lgpd` | Planejada |
 | `003` | `task-lists-and-tasks` | Planejada |
 | `004` | `gamification-engine` | Planejada |

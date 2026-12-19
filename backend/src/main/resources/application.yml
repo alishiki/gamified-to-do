@@ -1,6 +1,8 @@
 spring:
   application:
     name: gamified-to-do
+  jmx:
+    enabled: true
   profiles:
     default: local
   datasource:
@@ -11,3 +13,27 @@ spring:
       maximum-pool-size: 4
       minimum-idle: 1
       connection-timeout: 15000
+  modulith:
+    events:
+      jdbc:
+        schema-initialization:
+          enabled: false
+management:
+  endpoints:
+    web:
+      exposure:
+        exclude: health
+    jmx:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+app:
+  allowed-origins: ${APP_ALLOWED_ORIGINS:http://localhost:5173}
+  openapi-enabled: true
+springdoc:
+  api-docs:
+    enabled: ${app.openapi-enabled:true}
+  swagger-ui:
+    enabled: ${app.openapi-enabled:true}
