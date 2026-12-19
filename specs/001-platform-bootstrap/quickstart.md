@@ -73,7 +73,7 @@ O workflow `.github/workflows/ci.yml` deve executar em pull requests para `main`
 
 ## Notas de branch e limpeza
 
-- O repositório está atualmente na branch `master`. A mudança da branch padrão remota para `main` deve ser feita pela mantenedora nas configurações do GitHub, conforme ADR-0001; não reescrever histórico nem fazer *force push* como parte desta feature.
+- A branch local foi renomeada para `main` sem reescrever histórico. Para definir `main` como branch padrão remota, a mantenedora deve acessar **GitHub → Settings → General → Default branch** e selecionar `main`; não fazer *force push* como parte desta feature.
 - Quando terminar, pare somente o container nomeado neste guia:
 
 ```powershell

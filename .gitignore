@@ -1,4 +1,13 @@
 target/
+node_modules/
+dist/
+build/
+*.log
+.env*
+!.env.example
+Thumbs.db
+*.tmp
+*.swp
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/

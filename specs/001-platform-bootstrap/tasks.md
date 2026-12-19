@@ -14,13 +14,13 @@
 
 **Objetivo**: reorganizar o repositório e preparar os projetos backend/frontend aprovados
 
-- [ ] T001 Reorganizar `pom.xml` e `src/` existentes em `backend/pom.xml` e `backend/src/`, removendo `org/gamefiedtodo` e mantendo `README.md` e `.specify/` na raiz
-- [ ] T002 [P] Instalar o Maven Wrapper 3.9.16 em `backend/mvnw` e `backend/mvnw.cmd`
-- [ ] T003 Configurar `backend/pom.xml` com `groupId org.gamifiedtodo`, `artifactId gamified-to-do`, Spring Boot 4.2.0 e Spring Modulith 2.2.0 conforme ADR-0005
-- [ ] T004 Criar os seis diretórios de módulo em `backend/src/main/java/org/gamifiedtodo/{identity,tasks,gamification,garden,avatar,shop}/` seguindo ADR-0001
-- [ ] T005 [P] Inicializar o scaffold React + TypeScript + Vite em `frontend/` com `package.json`, `package-lock.json`, scripts `lint`, `typecheck` e `build` e versões aprovadas no ADR-0005
-- [ ] T006 Criar `.nvmrc` e/ou `engines` em `frontend/package.json` para Node.js 24.15.0 e npm 11.12.1 conforme ADR-0005
-- [ ] T007 Preparar a branch padrão `main` e documentar em `specs/001-platform-bootstrap/quickstart.md` a ação manual necessária no GitHub, sem reescrever histórico
+- [x] T001 Reorganizar `pom.xml` e `src/` existentes em `backend/pom.xml` e `backend/src/`, removendo `org/gamefiedtodo` e mantendo `README.md` e `.specify/` na raiz
+- [x] T002 [P] Instalar o Maven Wrapper 3.9.16 em `backend/mvnw` e `backend/mvnw.cmd`
+- [x] T003 Configurar `backend/pom.xml` com `groupId org.gamifiedtodo`, `artifactId gamified-to-do`, Spring Boot 4.2.0 e Spring Modulith 2.2.0 conforme ADR-0005
+- [x] T004 Criar os seis diretórios de módulo em `backend/src/main/java/org/gamifiedtodo/{identity,tasks,gamification,garden,avatar,shop}/` seguindo ADR-0001
+- [x] T005 [P] Inicializar o scaffold React + TypeScript + Vite em `frontend/` com `package.json`, `package-lock.json`, scripts `lint`, `typecheck` e `build` e versões aprovadas no ADR-0005
+- [x] T006 Criar `.nvmrc` e/ou `engines` em `frontend/package.json` para Node.js 24.15.0 e npm 11.12.1 conforme ADR-0005
+- [x] T007 Preparar a branch padrão `main` e documentar em `specs/001-platform-bootstrap/quickstart.md` a ação manual necessária no GitHub, sem reescrever histórico
 
 ---
 
@@ -245,4 +245,4 @@ T052 quickstart.md
 
 | Data | Etapa/fase | Tarefas concluídas | Verificações e evidências | Resultado |
 |---|---|---|---|---|
-| 2026-12-18 | Implementação ainda não iniciada | Nenhuma | Aguardando `/speckit-implement` | Pendente |
+| 2026-12-19 | Fase 1 — Preparação | T001–T007 | `backend\mvnw.cmd -version`; `backend\mvnw.cmd -B validate`; `backend\mvnw.cmd -B -DskipTests package`; `frontend`: `npm.cmd ci`, `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build`; `npm.cmd ls --depth=0` | PASS — monorepo preparado e versões aprovadas verificadas. Branch local `main`; alterar a branch padrão remota no GitHub continua sendo ação manual documentada no quickstart. |

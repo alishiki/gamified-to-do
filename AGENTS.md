@@ -17,7 +17,7 @@ Instruções curtas e objetivas para **GitHub Copilot (IntelliJ + Spec Kit)** e 
 
 - **Idioma (Princípio I):**
   - **Inglês:** código, pacotes (`org.gamifiedtodo`), classes, métodos, rotas `/api/v1/...`, DTOs/JSON, tabelas/colunas SQL e nomes de testes.
-  - **Português (BR):** docs (`README.md`, PRD, specs, ADRs), critérios `AC-*`, descrições OpenAPI/Swagger, comentários, mensagens `ProblemDetail` e textos de UI.
+  - **Português (BR):** docs (`README.md`, PRD, specs, ADRs), critérios `AC-*`, descrições OpenAPI/Swagger, comentários, mensagens `ProblemDetail` e textos de UI, tal como as perguntas e respostas no chat.
 - **Fronteiras e pacotes (Princípios III e XII / ADR-0001):** apenas 6 módulos Spring Modulith (`identity`, `tasks`, `gamification`, `garden`, `avatar`, `shop`). Proibido acessar repositório/tabela de outro módulo; respeitar o DAG do `ADR-0001`. Convenção por módulo: raiz `org.gamifiedtodo.<module>` (API pública, DTOs e eventos), `...<module>.internal` (controllers, repositórios e lógica interna) e `org.gamifiedtodo.shared.web` (`@RestControllerAdvice` global).
 - **SOLID, Clean Code e YAGNI (Princípio XII):** classes e métodos pequenos com responsabilidade única (**SRP**), sem lógica duplicada (**DRY**), tratamento global de erros via `@RestControllerAdvice` (`ProblemDetail` RFC 9457) e interfaces/portas **somente** para integrações externas ou variação real prevista (zero interfaces `1:1` especulativas).
 - **Persistência (ADR-0002):** `NamedParameterJdbcTemplate` + migrations Flyway imutáveis + `@Transactional` + `WHERE user_id = :userId` + `ON DELETE CASCADE` para *hard delete* LGPD.
