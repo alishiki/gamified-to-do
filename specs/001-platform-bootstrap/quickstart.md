@@ -14,15 +14,18 @@ Este guia valida os critérios de aceite da spec `001` depois da implementação
 No PowerShell:
 
 ```powershell
-docker run --name gamified-todo-postgres -e POSTGRES_DB=gamified_todo -e POSTGRES_USER=app -e POSTGRES_PASSWORD=local-only-synthetic -p 5432:5432 -d postgres:16
+docker run --name gamified-todo-postgres -e POSTGRES_DB=gamifiedtodo -e POSTGRES_USER=gamifiedtodo -e POSTGRES_PASSWORD=local-only-synthetic -p 5432:5432 -d postgres:16
 ```
 
 Configure variáveis sintéticas para a execução local:
 
 ```powershell
-$env:SPRING_DATASOURCE_URL = "jdbc:postgresql://localhost:5432/gamified_todo"
-$env:SPRING_DATASOURCE_USERNAME = "app"
-$env:SPRING_DATASOURCE_PASSWORD = "local-only-synthetic"
+$env:SPRING_PROFILES_ACTIVE = "local" (muda o perfil para local)
+$env:DB_HOST = "localhost"
+$env:DB_PORT = "5432"
+$env:DB_NAME = "gamifiedtodo"
+$env:DB_USERNAME = "gamifiedtodo"
+$env:DB_PASSWORD = "local-only-synthetic"
 $env:APP_ALLOWED_ORIGINS = "http://localhost:5173"
 ```
 
@@ -30,12 +33,15 @@ $env:APP_ALLOWED_ORIGINS = "http://localhost:5173"
 
 ```powershell
 Set-Location backend
-.\mvnw.cmd -B verify
+.\mvnw.cmd -B verify (esse roda os testes unitários que forçam o perfil prd)
+.\mvnw.cmd spring-boot:run (esse roda a aplicação com perfil local)
 ```
 
 **Resultado esperado**: build concluído; Flyway aplica `V0001__platform_event_publication.sql` no PostgreSQL real; `ModularityTests` não encontra ciclos/fronteiras inválidas; testes cobrem `/api/v1/health`, `/actuator/health`, CORS, `ProblemDetail`, segurança e contrato OpenAPI.
 
-Após executar a aplicação com perfil não `prod`, verificar:
+Para executar a API localmente, mantenha essas variáveis na mesma janela PowerShell, entre em `backend/` e rode `.\mvnw.cmd spring-boot:run` (perfil padrão `local`). Se preferir, abra `backend/` no IntelliJ IDEA e execute `org.gamifiedtodo.GamifiedTodoApplication` com as mesmas variáveis. A API precisa estar em execução antes de validar a tela conectada.
+
+Verifique:
 
 ```powershell
 Invoke-RestMethod http://localhost:8080/api/v1/health
@@ -45,7 +51,36 @@ Invoke-WebRequest http://localhost:8080/v3/api-docs
 
 **Resultado esperado**: liveness retorna `UP` sem consultar o banco; readiness usa um adaptador MVC em `/actuator/health` sobre a agregação `HealthEndpoint` do Actuator, retorna apenas `status: UP` quando pronto e `503` com `application/problem+json`, título `Serviço indisponível` e detalhe `A aplicação não está pronta para atender solicitações.` quando o banco não estiver pronto. A exposição HTTP nativa do endpoint `health` do Actuator fica excluída para evitar conflito de rota. OpenAPI fica disponível fora de `prod`. Uma rota bloqueada retorna `403` com `application/problem+json`. No perfil `prod`, OpenAPI/Swagger permanecem desabilitados e as variáveis obrigatórias ausentes causam falha rápida.
 
-## 3. Validar frontend
+## 3. Testar manualmente o frontend no navegador
+
+Em outra janela PowerShell, configure a URL local da API e inicie o Vite:
+
+```powershell
+Set-Location frontend
+npm.cmd ci
+npm.cmd test
+npm.cmd run lint
+npm.cmd run typecheck
+npm.cmd run build
+$env:VITE_API_BASE_URL = "http://localhost:8080"
+npm.cmd run dev -- --host 127.0.0.1
+```
+
+O arquivo `.env.example` registra o valor local `VITE_API_BASE_URL=http://localhost:8080`; a variável configurada no terminal evita sobrescrever qualquer `.env.local` que já exista. Abra `http://localhost:5173` no navegador:
+
+1. Com o backend e PostgreSQL ativos, a tela deve mostrar “Seu jardim está conectado” e “Serviço conectado”. Confirme também no terminal da API `GET /api/v1/health` com `status: UP` e `service: gamified-to-do`.
+2. Pare temporariamente o backend (Ctrl+C) e recarregue a página. O estado acessível “Acordando seu jardim...” deve aparecer, com até três tentativas automáticas (duas esperas: 2 e 4 segundos). Após as tentativas, deve surgir “Tentar novamente”; clique após reiniciar o backend para validar a recuperação.
+3. `npm.cmd test` exercita respostas HTTP 503, contrato inválido e os limites/intervalos de repetição sem adicionar bibliotecas de teste. A indisponibilidade de rede é exercitada no navegador desligando o backend; não use dados pessoais.
+
+Para verificar também o estado visual com HTTP 502/503, inicie este simulador local em um terceiro terminal:
+
+```powershell
+node -e 'require("node:http").createServer((req,res)=>{res.writeHead(503,{"content-type":"application/json"});res.end("{}")}).listen(8090,"127.0.0.1")'
+```
+
+Altere temporariamente a variável no terminal do frontend para `$env:VITE_API_BASE_URL = "http://localhost:8090"`, reinicie o Vite e recarregue a página; a tela deve chegar ao estado indisponível e oferecer nova tentativa. Para simular `502`, troque `503` por `502` no comando. Ao terminar, pare o simulador com Ctrl+C, restaure a variável para `http://localhost:8080` e reinicie o Vite. O simulador responde somente localmente e não grava dados.
+
+## 4. Validar frontend
 
 Em outro terminal PowerShell, na raiz:
 
@@ -59,7 +94,7 @@ npm.cmd run build
 
 **Resultado esperado**: todos os comandos passam e `frontend/dist/` é gerado. Com a API indisponível/lenta ou respondendo 502/503, a tela apresenta mensagem acessível de jardim acordando e novas tentativas com *backoff* limitado; com status `UP`, exibe a tela inicial conectada.
 
-## 4. Validar imagem e CI
+## 5. Validar imagem e CI
 
 Construir a imagem a partir da raiz:
 

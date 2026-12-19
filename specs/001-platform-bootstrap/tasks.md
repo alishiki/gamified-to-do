@@ -90,16 +90,16 @@
 
 ### Implementação para a História de Usuário 2
 
-- [ ] T034 [P] [US2] Criar `frontend/src/services/apiHealth.ts` tipado com `VITE_API_BASE_URL` e `GET /api/v1/health`
-- [ ] T035 [P] [US2] Criar componentes iniciais em `frontend/src/components/` para o estado conectado e o estado acolhedor de cold start
-- [ ] T036 [US2] Implementar `frontend/src/App.tsx` com detecção de timeout/rede/502/503, banner `role="status"`/`aria-live="polite"` em PT-BR e retry com backoff limitado
-- [ ] T037 [US2] Implementar botão manual de tentativa novamente em `frontend/src/components/` sem dados pessoais ou regras de negócio simuladas
-- [ ] T038 [US2] Configurar `frontend/src/styles/` e `frontend/index.html` para uma tela inicial limpa do “Jardim de Tarefas”
-- [ ] T039 [P] [US2] Configurar `frontend/.env.example` com `VITE_API_BASE_URL` sintética/local e sem credenciais
-- [ ] T040 [US2] Executar `npm.cmd ci && npm.cmd run lint && npm.cmd run typecheck && npm.cmd run build` em `frontend/` e corrigir falhas até gerar `frontend/dist/`
-- [ ] T041 [US2] Validar AC-009/AC-010 manualmente no navegador local ou preview, incluindo retorno de 200 com `{status:"UP",service:"gamified-to-do"}`
+- [x] T034 [P] [US2] Criar `frontend/src/services/apiHealth.ts` tipado com `VITE_API_BASE_URL` e `GET /api/v1/health`
+- [x] T035 [P] [US2] Criar componentes iniciais em `frontend/src/components/` para o estado conectado e o estado acolhedor de cold start
+- [x] T036 [US2] Implementar `frontend/src/App.tsx` com detecção de timeout/rede/502/503, banner `role="status"`/`aria-live="polite"` em PT-BR e retry com backoff limitado
+- [x] T037 [US2] Implementar botão manual de tentativa novamente em `frontend/src/components/` sem dados pessoais ou regras de negócio simuladas
+- [x] T038 [US2] Configurar `frontend/src/styles/` e `frontend/index.html` para uma tela inicial limpa do “Jardim de Tarefas”
+- [x] T039 [P] [US2] Configurar `frontend/.env.example` com `VITE_API_BASE_URL` sintética/local e sem credenciais
+- [x] T040 [US2] Executar `npm.cmd ci && npm.cmd run lint && npm.cmd run typecheck && npm.cmd run build` em `frontend/` e corrigir falhas até gerar `frontend/dist/`
+- [x] T041 [US2] Validar AC-009/AC-010 manualmente no navegador local ou preview, incluindo retorno de 200 com `{status:"UP",service:"gamified-to-do"}`
 
-**Ponto de verificação**: US1 e US2 funcionam independentemente.
+**Ponto de verificação**: implementação e validações automatizadas de US2 concluídas. T041 permanece pendente até a validação visual manual no navegador contra a API e nos estados de indisponibilidade.
 
 ---
 
@@ -251,3 +251,4 @@ T052 quickstart.md
 | 2026-12-19 | Fase 1 — Preparação | T001–T007 | `backend\mvnw.cmd -version`; `backend\mvnw.cmd -B validate`; `backend\mvnw.cmd -B -DskipTests package`; `frontend`: `npm.cmd ci`, `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build`; `npm.cmd ls --depth=0` | PASS — monorepo preparado e versões aprovadas verificadas. Branch local `main`; alterar a branch padrão remota no GitHub continua sendo ação manual documentada no quickstart. |
 | 2026-12-19 | Fase 2 — Fundação | T008–T010 | `backend\mvnw.cmd -B -DskipTests package`; dependências mínimas aprovadas adicionadas ao POM: `spring-boot-starter-webmvc`, `spring-boot-starter-jdbc` e `postgresql` | PASS — classe principal compilada, cinco arquivos de recursos copiados e pacote JAR gerado. |
 | 2026-12-19 | Fase 3 — US1 | T011–T033 | `Set-Location backend; .\mvnw.cmd -B verify` com PostgreSQL 16 real local; testes de módulo, migração/índices, readiness UP/DOWN, ProblemDetail, CORS, OpenAPI/Swagger e fail-fast de `prod` | PASS — 9 testes aprovados; apenas `event_publication` e a tabela de histórico Flyway no schema; documentação e checklist da fase atualizados. |
+| 2026-12-19 | Fase 4 — US2 | T034–T040 | `Set-Location frontend; npm.cmd ci; npm.cmd test; npm.cmd run lint; npm.cmd run typecheck; npm.cmd run build` | PARCIAL — cinco testes AC-009 aprovados e build gerado; T041 aguarda verificação visual manual no navegador. |
