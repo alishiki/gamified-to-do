@@ -3,7 +3,7 @@
 Aplicação web de **lista de tarefas gamificada saudável** construída com **Spec-Driven Development (SDD)**, backend centralizador em **Java 25 + Spring Boot 4.2 + Spring Modulith 2.2** e frontend leve em **React + TypeScript + Vite** com SVGs em camadas.
 
 > [!NOTE]
-> **Estado atual do projeto:** fundação SDD e Fase 3 (US1 — backend modular e saúde da API) concluídas. As fases de frontend, Docker/CI e refinamento da spec `001-platform-bootstrap` permanecem pendentes. A implementação segue no **IntelliJ IDEA** via **GitHub Copilot + GitHub Spec Kit**.
+> **Estado atual do projeto:** Fases 1–3 e 5 da spec `001-platform-bootstrap` entregues. A validação visual manual do frontend (T041) e o refinamento transversal da Fase 6 permanecem pendentes. A implementação segue no **IntelliJ IDEA** via **GitHub Copilot + GitHub Spec Kit**.
 
 ---
 
@@ -57,7 +57,7 @@ flowchart TD
 gamified-to-do/
 ├── .github/
 │   ├── skills/              # Skills Spec Kit (GitHub Copilot)
-│   └── workflows/ci.yml     # CI (a ser criado na spec 001)
+│   └── workflows/ci.yml     # CI de backend, frontend e segurança
 ├── .specify/                # Constituição v1.2.1, templates e scripts SDD
 ├── backend/                 # Java 25, Spring Boot, seis módulos e API de saúde
 ├── frontend/                # Scaffold React + TypeScript + Vite
@@ -66,7 +66,7 @@ gamified-to-do/
 │   ├── adr/                 # 0001 a 0006 (Accepted)
 │   └── lgpd/                # Política rascunho v1.0.0 e resposta a incidentes
 ├── specs/
-│   └── 001-platform-bootstrap/spec.md
+│   └── 001-platform-bootstrap/ # spec, plano, tarefas, contrato e quickstart
 ├── AGENTS.md                # Guia rápido para Copilot e Antigravity
 └── README.md
 ```
@@ -80,6 +80,8 @@ gamified-to-do/
 - **Comandos de validação:**
   - Backend: `cd backend && ./mvnw -B verify` (no PowerShell: `.\mvnw.cmd -B verify`)
   - Frontend: `cd frontend && npm ci && npm run lint && npm run typecheck && npm run build`
+- **Docker:** na raiz, construa a imagem com `docker build -t gamified-to-do-backend .\backend`. O container usa o runtime Zulu 25 aprovado, executa como usuário não-root e limita a JVM a 70% da memória disponível; para subir localmente, forneça as variáveis `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD` e `APP_ALLOWED_ORIGINS` apontando para um PostgreSQL acessível pelo container.
+- **CI:** `.github/workflows/ci.yml` roda em pull requests e pushes para `main`, valida o backend contra PostgreSQL 16, fixa Node.js/npm nas versões aprovadas e executa lint, typecheck, build, Gitleaks, OSV-Scanner e `npm audit`. Credenciais reais não são necessárias nos jobs; a senha do service container é sintética.
 - **Swagger / OpenAPI:** disponível em `/swagger-ui.html` e `/v3/api-docs` fora do perfil `prod` (descrições em PT-BR; nomes/campos em inglês; exemplos apenas com dados sintéticos).
 - **Saúde da API:** `GET /api/v1/health` retorna `200` sem consultar o banco. `GET /actuator/health` consulta a agregação `HealthEndpoint` do Actuator e retorna somente `status: UP` quando pronto ou `503 application/problem+json` com título `Serviço indisponível` quando não estiver pronto. A exposição HTTP nativa do Actuator para `health` fica excluída; o endpoint técnico é mantido somente para JMX e os detalhes dos componentes não são enviados na resposta HTTP.
 
@@ -117,7 +119,7 @@ flowchart LR
 
 | Spec | Título | Status |
 | --- | --- | --- |
-| `001` | [platform-bootstrap](./specs/001-platform-bootstrap/spec.md) | Fase 3 (US1) concluída; frontend, Docker/CI e refinamento pendentes |
+| `001` | [platform-bootstrap](./specs/001-platform-bootstrap/spec.md) | Fases 1–3 e 5 entregues; T041 (validação visual) e Fase 6 pendentes |
 | `002` | `identity-auth-lgpd` | Planejada |
 | `003` | `task-lists-and-tasks` | Planejada |
 | `004` | `gamification-engine` | Planejada |

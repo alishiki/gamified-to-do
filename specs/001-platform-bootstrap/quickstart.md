@@ -20,7 +20,7 @@ docker run --name gamified-todo-postgres -e POSTGRES_DB=gamifiedtodo -e POSTGRES
 Configure variáveis sintéticas para a execução local:
 
 ```powershell
-$env:SPRING_PROFILES_ACTIVE = "local" (muda o perfil para local)
+$env:SPRING_PROFILES_ACTIVE = "local"
 $env:DB_HOST = "localhost"
 $env:DB_PORT = "5432"
 $env:DB_NAME = "gamifiedtodo"
@@ -33,13 +33,22 @@ $env:APP_ALLOWED_ORIGINS = "http://localhost:5173"
 
 ```powershell
 Set-Location backend
-.\mvnw.cmd -B verify (esse roda os testes unitários que forçam o perfil prd)
-.\mvnw.cmd spring-boot:run (esse roda a aplicação com perfil local)
+.\mvnw.cmd -B verify
 ```
+
+`verify` executa os testes do backend contra o PostgreSQL iniciado acima.
 
 **Resultado esperado**: build concluído; Flyway aplica `V0001__platform_event_publication.sql` no PostgreSQL real; `ModularityTests` não encontra ciclos/fronteiras inválidas; testes cobrem `/api/v1/health`, `/actuator/health`, CORS, `ProblemDetail`, segurança e contrato OpenAPI.
 
-Para executar a API localmente, mantenha essas variáveis na mesma janela PowerShell, entre em `backend/` e rode `.\mvnw.cmd spring-boot:run` (perfil padrão `local`). Se preferir, abra `backend/` no IntelliJ IDEA e execute `org.gamifiedtodo.GamifiedTodoApplication` com as mesmas variáveis. A API precisa estar em execução antes de validar a tela conectada.
+### Iniciar a API localmente
+
+Na mesma janela PowerShell, ainda dentro de `backend/` e com as variáveis sintéticas do passo 1, inicie a aplicação:
+
+```powershell
+.\mvnw.cmd -B spring-boot:run
+```
+
+O comando usa o `spring-boot-maven-plugin` gerenciado pelo parent 4.2.0 e o perfil `local` configurado no projeto. Mantenha-o em execução durante a validação; pressione Ctrl+C para encerrar. A alternativa é abrir `backend/` no IntelliJ IDEA e executar `org.gamifiedtodo.GamifiedTodoApplication` com as mesmas variáveis. A API precisa estar ativa antes de validar a tela conectada.
 
 Verifique:
 
@@ -104,7 +113,28 @@ docker build -t gamified-to-do-backend .\backend
 
 **Resultado esperado**: builder `azul-zulu:25.38-25.0.5-jdk-headless-alpine3.23` com Maven Wrapper 3.9.16; runtime `azul-zulu:25.38-25.0.5-jre-headless-alpine3.23`, processo não-root, sem artefatos de desenvolvimento e flags de memória/GC definidas conforme AC-011.
 
-O workflow `.github/workflows/ci.yml` deve executar em pull requests para `main` e pushes em `main`: `.\mvnw -B verify` com PostgreSQL service, validações npm, Gitleaks e OSV-Scanner nas versões fixadas no workflow, além de `npm audit --omit=dev --audit-level=high`. Advisories altos/críticos bloqueiam o CI mesmo sem correção upstream; não há supressão automática, e exceções exigem aprovação explícita da usuária com registro do advisory e risco. Nenhum plugin é adicionado aos manifestos.
+Com o PostgreSQL do passo 1 ainda ativo, inicie o container em outro terminal PowerShell:
+
+```powershell
+docker run --rm --name gamified-todo-backend -p 18080:8080 `
+  -e DB_HOST=host.docker.internal `
+  -e DB_PORT=5432 `
+  -e DB_NAME=gamifiedtodo `
+  -e DB_USERNAME=gamifiedtodo `
+  -e DB_PASSWORD=local-only-synthetic `
+  -e APP_ALLOWED_ORIGINS=http://localhost:5173 `
+  gamified-to-do-backend
+```
+
+Em uma terceira janela, valide a resposta:
+
+```powershell
+Invoke-RestMethod http://localhost:18080/api/v1/health
+```
+
+**Resultado esperado**: `status` igual a `UP` e `service` igual a `gamified-to-do`. Pare o container com Ctrl+C depois da validação; `--rm` remove somente esse container ao encerrar.
+
+O workflow `.github/workflows/ci.yml` deve executar em pull requests para `main` e pushes em `main`: `.\mvnw -B verify` com PostgreSQL service, validações npm, Gitleaks e OSV-Scanner nas versões fixadas no workflow, além de `npm audit --omit=dev --audit-level=high`. Advisories altos/críticos bloqueiam o CI mesmo sem correção upstream; não há supressão automática, e exceções exigem aprovação explícita da usuária com registro do advisory e risco. O único plugin Maven declarado é o `spring-boot-maven-plugin` gerenciado pelo parent 4.2.0 e aprovado para empacotar a imagem executável; nenhum plugin ou dependência é adicionado ao frontend.
 
 ## Notas de branch e limpeza
 

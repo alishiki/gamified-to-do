@@ -111,21 +111,23 @@
 
 ### Implementação para a História de Usuário 3
 
-- [ ] T042 [US3] Criar `backend/Dockerfile` multi-stage com builder `azul-zulu:25.38-25.0.5-jdk-headless-alpine3.23`, runtime `azul-zulu:25.38-25.0.5-jre-headless-alpine3.23`, Maven Wrapper 3.9.16, usuário não-root e flags JVM obrigatórias
-- [ ] T043 [P] [US3] Configurar `-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError -Djava.security.egd=file:/dev/./urandom` no `backend/Dockerfile`
-- [ ] T044 [P] [US3] Criar `.github/workflows/ci.yml` disparado em PR e push para `main`; configurar o setup do Node para ler `frontend/.nvmrc` (`24.15.0`) e fixar npm `11.12.1` antes dos passos frontend
-- [ ] T045 [US3] Configurar no CI PostgreSQL real como *service container* e executar `cd backend && .\mvnw.cmd -B verify` em runner Windows ou o comando Linux equivalente compatível
-- [ ] T046 [P] [US3] Configurar no CI os passos frontend `npm ci`, `npm run lint`, `npm run typecheck` e `npm run build`; antes deles, verificar `node --version` = `v24.15.0` e `npm --version` = `11.12.1`, falhando explicitamente se houver divergência
-- [ ] T047 [P] [US3] Fixar `gitleaks` `8.30.1` no CI, instalar o binário oficial e validar a versão executada antes da verificação de segredos
-- [ ] T048 [P] [US3] Configurar no CI `npm audit --omit=dev --audit-level=high`; documentar no workflow que advisory alto/crítico sem correção upstream continua falhando o CI e bloqueia merge, sem supressão automática; qualquer exceção temporária exige aprovação explícita da usuária e registro do advisory e do risco
-- [ ] T049 [P] [US3] Fixar `osv-scanner` `2.8.0` no CI, instalar o binário oficial e validar a versão executada antes de analisar `backend/pom.xml` e `frontend/package-lock.json`
-- [ ] T050 [US3] Garantir que nenhuma credencial seja registrada em logs ou arquivos; aceitar apenas GitHub Secrets/Environments no `.github/workflows/ci.yml`
-- [ ] T051 [US3] Atualizar `README.md` com árvore backend/frontend, setup Windows, variáveis de ambiente, Docker, CI e status da spec 001
-- [ ] T052 [P] [US3] Atualizar `specs/001-platform-bootstrap/quickstart.md` com PostgreSQL local em um comando e passos de setup/teste backend/frontend
-- [ ] T053 [US3] Validar `backend/pom.xml` e `frontend/package.json` contra exclusivamente as dependências e versões exatas aprovadas no ADR-0005
-- [ ] T054 [US3] Construir `docker build -t gamified-to-do backend`, inspecionar usuário não-root, flags e ausência de segredos/artefatos de desenvolvimento; iniciar o container com PostgreSQL e variáveis locais de teste disponíveis e verificar `HTTP 200` com `status=UP` e `service=gamified-to-do` em `http://localhost:18080/api/v1/health`. Registrar o tempo local apenas como diagnóstico, sem tratá-lo como medição do limite no Render Free; parar/remover o container após o teste.
+- [x] T042 [US3] Criar `backend/Dockerfile` multi-stage com builder `azul-zulu:25.38-25.0.5-jdk-headless-alpine3.23`, runtime `azul-zulu:25.38-25.0.5-jre-headless-alpine3.23`, Maven Wrapper 3.9.16, usuário não-root e flags JVM obrigatórias
+- [x] T043 [P] [US3] Configurar `-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError -Djava.security.egd=file:/dev/./urandom` no `backend/Dockerfile`
+- [x] T044 [P] [US3] Criar `.github/workflows/ci.yml` disparado em PR e push para `main`; configurar o setup do Node para ler `frontend/.nvmrc` (`24.15.0`) e fixar npm `11.12.1` antes dos passos frontend
+- [x] T045 [US3] Configurar no CI PostgreSQL real como *service container* e executar `cd backend && .\mvnw.cmd -B verify` em runner Windows ou o comando Linux equivalente compatível
+- [x] T046 [P] [US3] Configurar no CI os passos frontend `npm ci`, `npm run lint`, `npm run typecheck` e `npm run build`; antes deles, verificar `node --version` = `v24.15.0` e `npm --version` = `11.12.1`, falhando explicitamente se houver divergência
+- [x] T047 [P] [US3] Fixar `gitleaks` `8.30.1` no CI, instalar o binário oficial e validar a versão executada antes da verificação de segredos
+- [x] T048 [P] [US3] Configurar no CI `npm audit --omit=dev --audit-level=high`; documentar no workflow que advisory alto/crítico sem correção upstream continua falhando o CI e bloqueia merge, sem supressão automática; qualquer exceção temporária exige aprovação explícita da usuária e registro do advisory e do risco
+- [x] T049 [P] [US3] Fixar `osv-scanner` `2.8.0` no CI, instalar o binário oficial e validar a versão executada antes de analisar `backend/pom.xml` e `frontend/package-lock.json`
+- [x] T050 [US3] Garantir que nenhuma credencial seja registrada em logs ou arquivos; aceitar apenas GitHub Secrets/Environments no `.github/workflows/ci.yml`
+- [x] T051 [US3] Atualizar `README.md` com árvore backend/frontend, setup Windows, variáveis de ambiente, Docker, CI e status da spec 001
+- [x] T052 [P] [US3] Atualizar `specs/001-platform-bootstrap/quickstart.md` com PostgreSQL local em um comando e passos de setup/teste backend/frontend
+- [x] T053 [US3] Validar `backend/pom.xml` e `frontend/package.json` contra exclusivamente as dependências e versões exatas aprovadas no ADR-0005
+- [x] T054 [US3] Construir `docker build -t gamified-to-do backend`, inspecionar usuário não-root, flags e ausência de segredos/artefatos de desenvolvimento; iniciar o container com PostgreSQL e variáveis locais de teste disponíveis e verificar `HTTP 200` com `status=UP` e `service=gamified-to-do` em `http://localhost:18080/api/v1/health`. Registrar o tempo local apenas como diagnóstico, sem tratá-lo como medição do limite no Render Free; parar/remover o container após o teste.
 
 **Ponto de verificação**: todas as histórias de usuário devem estar entregues e protegidas pelo CI.
+
+- [x] Fase 5 concluída — T042–T054 implementadas e validadas; README e quickstart atualizados.
 
 ---
 
@@ -252,3 +254,5 @@ T052 quickstart.md
 | 2026-12-19 | Fase 2 — Fundação | T008–T010 | `backend\mvnw.cmd -B -DskipTests package`; dependências mínimas aprovadas adicionadas ao POM: `spring-boot-starter-webmvc`, `spring-boot-starter-jdbc` e `postgresql` | PASS — classe principal compilada, cinco arquivos de recursos copiados e pacote JAR gerado. |
 | 2026-12-19 | Fase 3 — US1 | T011–T033 | `Set-Location backend; .\mvnw.cmd -B verify` com PostgreSQL 16 real local; testes de módulo, migração/índices, readiness UP/DOWN, ProblemDetail, CORS, OpenAPI/Swagger e fail-fast de `prod` | PASS — 9 testes aprovados; apenas `event_publication` e a tabela de histórico Flyway no schema; documentação e checklist da fase atualizados. |
 | 2026-12-19 | Fase 4 — US2 | T034–T040 | `Set-Location frontend; npm.cmd ci; npm.cmd test; npm.cmd run lint; npm.cmd run typecheck; npm.cmd run build` | PARCIAL — cinco testes AC-009 aprovados e build gerado; T041 aguarda verificação visual manual no navegador. |
+| 2026-12-19 | Fase 5 — US3 | T042–T054 | `docker build -t gamified-to-do-backend .\backend`; container executado com PostgreSQL 16 sintético, `USER=app`, resposta `UP` e prontidão local em 4,5 s (apenas diagnóstico, não representa Render); `Set-Location backend; .\mvnw.cmd -B verify`; frontend em cópia limpa: `npm.cmd ci`, `npm.cmd test`, `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build`, `npm.cmd audit --omit=dev --audit-level=high`; revisão dos pins/fluxos CI | PASS — Docker, 9 testes backend e 5 frontend aprovados; auditoria npm sem vulnerabilidades. `sslmode=required` foi corrigido para `require` após aprovação da usuária; plugin Maven Spring Boot gerenciado pelo parent foi declarado após aprovação explícita e registrado no plano para gerar o JAR executável. |
+| 2026-12-19 | Ajuste de execução local | T052 | `Set-Location backend; .\mvnw.cmd -B spring-boot:run`; `Invoke-RestMethod http://localhost:8080/api/v1/health` | PASS — aplicação iniciou no perfil `local` e respondeu `UP` / `gamified-to-do`; quickstart atualizado para separar validação e execução local. |

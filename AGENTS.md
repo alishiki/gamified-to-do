@@ -22,7 +22,7 @@ Instruções curtas e objetivas para **GitHub Copilot (IntelliJ + Spec Kit)** e 
 - **SOLID, Clean Code e YAGNI (Princípio XII):** classes e métodos pequenos com responsabilidade única (**SRP**), sem lógica duplicada (**DRY**), tratamento global de erros via `@RestControllerAdvice` (`ProblemDetail` RFC 9457) e interfaces/portas **somente** para integrações externas ou variação real prevista (zero interfaces `1:1` especulativas).
 - **Persistência (ADR-0002):** `NamedParameterJdbcTemplate` + migrations Flyway imutáveis + `@Transactional` + `WHERE user_id = :userId` + `ON DELETE CASCADE` para *hard delete* LGPD.
 - **Dados sintéticos (Princípio VII):** **nunca** inserir e-mails reais, nomes civis, senhas, tokens, dumps ou logs reais em prompts, specs, exemplos Swagger, commits ou testes (usar `@sintetico.test` / `example.com`).
-- **Após cada implementação nova de funcionalidade**, atualizar o manual de instruições "quickstart.md" (separado por títulos `specs/NNN-feature`) com comandos, variáveis e resultados esperados para validação local.
+- **Após cada implementação nova de funcionalidade**, atualizar o manual de instruções "quickstart.md" (para cada `specs/NNN-feature/quickstart.md`) com comandos, variáveis e resultados esperados para validação local.
 ---
 
 ## 3. Fluxo Spec Kit no IntelliJ + Copilot
