@@ -30,9 +30,9 @@
 
 **⚠️ CRÍTICO**: nenhuma história de usuário pode começar até esta fase ser concluída
 
-- [ ] T008 Criar `backend/src/main/java/org/gamifiedtodo/GamifiedTodoApplication.java` com o pacote base `org.gamifiedtodo`
-- [ ] T009 [P] Configurar `backend/src/main/resources/application.yml` com perfil padrão, HikariCP `maximum-pool-size=4`, `minimum-idle=1`, `connection-timeout=15000` e JDBC PostgreSQL conforme ADR-0002
-- [ ] T010 [P] Configurar perfis `application-local.yml`, `application-dev.yml`, `application-test.yml` e `application-prod.yml` em `backend/src/main/resources/`
+- [x] T008 Criar `backend/src/main/java/org/gamifiedtodo/GamifiedTodoApplication.java` com o pacote base `org.gamifiedtodo`
+- [x] T009 [P] Configurar `backend/src/main/resources/application.yml` com perfil padrão, HikariCP `maximum-pool-size=4`, `minimum-idle=1`, `connection-timeout=15000` e JDBC PostgreSQL conforme ADR-0002
+- [x] T010 [P] Configurar perfis `application-local.yml`, `application-dev.yml`, `application-test.yml` e `application-prod.yml` em `backend/src/main/resources/`
 **Ponto de verificação**: fundamentos prontos — todas as histórias de usuário podem começar.
 
 ---
@@ -246,3 +246,4 @@ T052 quickstart.md
 | Data | Etapa/fase | Tarefas concluídas | Verificações e evidências | Resultado |
 |---|---|---|---|---|
 | 2026-12-19 | Fase 1 — Preparação | T001–T007 | `backend\mvnw.cmd -version`; `backend\mvnw.cmd -B validate`; `backend\mvnw.cmd -B -DskipTests package`; `frontend`: `npm.cmd ci`, `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build`; `npm.cmd ls --depth=0` | PASS — monorepo preparado e versões aprovadas verificadas. Branch local `main`; alterar a branch padrão remota no GitHub continua sendo ação manual documentada no quickstart. |
+| 2026-12-19 | Fase 2 — Fundação | T008–T010 | `backend\mvnw.cmd -B -DskipTests package`; dependências mínimas aprovadas adicionadas ao POM: `spring-boot-starter-webmvc`, `spring-boot-starter-jdbc` e `postgresql` | PASS — classe principal compilada, cinco arquivos de recursos copiados e pacote JAR gerado. |
