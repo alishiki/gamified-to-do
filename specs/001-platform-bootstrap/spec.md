@@ -4,7 +4,7 @@
 
 **Criada**: 2026-12-18
 
-**Status**: Esclarecida e aprovada; configuração Cloudflare Workers implementada e validada localmente. Deploy real, validação visual manual (T041) e refinamento da Fase 6 permanecem pendentes.
+**Status**: Esclarecida e aprovada; configuração Cloudflare Workers implementada e frontend publicado. A validação de origem CORS em produção (T065), validação visual manual (T041) e refinamento da Fase 6 permanecem pendentes.
 
 **Entrada**: Reorganizar o repositório `gamified-to-do` em monorepo `backend/` + `frontend/` com branch padrão `main`, inicializar o monólito modular Spring Boot `4.2.0` / Spring Modulith `2.2.0` (6 módulos, `NamedParameterJdbcTemplate`, Flyway, `ProblemDetail`, Swagger/OpenAPI PT-BR, Docker Zulu 25 ajustado para 512 MB), criar o scaffold React + TypeScript + Vite com tratamento amigável de *cold start*, publicar assets estáticos em Cloudflare Workers via Wrangler e configurar o pipeline `ci.yml` com PostgreSQL real.
 

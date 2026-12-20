@@ -3,7 +3,7 @@
 Aplicação web de **lista de tarefas gamificada saudável** construída com **Spec-Driven Development (SDD)**, backend centralizador em **Java 25 + Spring Boot 4.2 + Spring Modulith 2.2** e frontend leve em **React + TypeScript + Vite** com SVGs em camadas.
 
 > [!NOTE]
-> **Estado atual do projeto:** Fases 1–3, 5 e 7 da spec `001-platform-bootstrap` entregues. A validação visual manual do frontend (T041), o deploy via Workers Builds e o refinamento transversal da Fase 6 permanecem pendentes. A implementação segue no **IntelliJ IDEA** via **GitHub Copilot + GitHub Spec Kit**.
+> **Estado atual do projeto:** Fases 1–3, 5 e 7 da spec `001-platform-bootstrap` entregues. O frontend está publicado no Cloudflare Workers e o backend no Render; a validação visual manual (T041), o refinamento transversal da Fase 6 e a correção da origem CORS de produção permanecem pendentes. A implementação segue no **IntelliJ IDEA** via **GitHub Copilot + GitHub Spec Kit**.
 
 ---
 
@@ -100,7 +100,7 @@ gamified-to-do/
 | `RESEND_API_KEY` | Sim (spec `002`) | Chave da API do Resend Free (perfil `local`/`test` usa stub) |
 | `RESEND_FROM_EMAIL` | Sim (spec `002`) | Remetente transacional verificado |
 | `APP_FRONTEND_BASE_URL` | Sim (spec `002`) | URL base para links de verificação e redefinição de senha |
-| `VITE_API_BASE_URL` | Sim (frontend) | URL pública da API backend |
+| `VITE_API_BASE_URL` | Sim (frontend) | `https://gamified-to-do-rv1u.onrender.com` |
 
 ### Deploy do frontend no Cloudflare Workers
 
@@ -114,11 +114,20 @@ No fluxo **Workers Builds**, conecte o repositório `alishiki/gamified-to-do` e 
 | Deploy command | `npx wrangler deploy` |
 | Preview command | `npx wrangler preview` |
 
-O build gera `frontend/dist`; `frontend/wrangler.jsonc` publica esse diretório como assets estáticos e direciona rotas SPA sem arquivo correspondente para `index.html`. Configure `VITE_API_BASE_URL` no ambiente de build do Cloudflare com a URL pública do backend. É uma variável pública incorporada ao JavaScript do navegador, não uma credencial. No Render, `APP_ALLOWED_ORIGINS` deve incluir a origem exata do Worker ou do domínio próprio. O token de deploy é gerenciado pelo Cloudflare e não deve ser copiado para arquivos do repositório.
+URLs de produção informadas pela usuária:
+
+| Serviço | URL |
+| --- | --- |
+| API Render | `https://gamified-to-do-rv1u.onrender.com` |
+| Frontend Workers | `https://gamified-to-do.skimpara.workers.dev` |
+
+O build gera `frontend/dist`; `frontend/wrangler.jsonc` publica esse diretório como assets estáticos e direciona rotas SPA sem arquivo correspondente para `index.html`. No ambiente de build do Cloudflare, configure `VITE_API_BASE_URL=https://gamified-to-do-rv1u.onrender.com`. É uma variável pública incorporada ao JavaScript do navegador, não uma credencial. No Render, configure `APP_ALLOWED_ORIGINS=https://gamified-to-do.skimpara.workers.dev` (além de outras origens necessárias, se houver). O token de deploy é gerenciado pelo Cloudflare e não deve ser copiado para arquivos do repositório.
 
 O diretório `/frontend` contém `.nvmrc` para Node.js `24.15.0` e `package.json` fixa `npm@11.12.1` em `packageManager`, para alinhar Workers Builds às versões usadas no CI.
 
 O backend e o banco continuam no Render e Neon. Conforme informado pela usuária em 2026-12-19, o backend já foi publicado no Render, as tabelas foram criadas no Neon e algumas variáveis de ambiente foram configuradas nesses serviços; nenhum valor ou segredo é armazenado neste repositório. As requisições dos assets estáticos são gratuitas e ilimitadas; somente lógica dinâmica futura executada no Worker usará a quota de invocações Workers.
+
+**Verificação de produção em 2026-12-19:** `/actuator/health` no Render respondeu `{"status":"UP"}` (readiness incluindo o banco) e `/api/v1/health` respondeu `UP`. O HTML e o bundle do Worker foram acessíveis, e o bundle contém a URL da API Render. Porém, uma requisição à API com `Origin: https://gamified-to-do.skimpara.workers.dev` respondeu `403 Invalid CORS request`; a origem precisa ser incluída em `APP_ALLOWED_ORIGINS` no Render para que o navegador consiga consultar a API. Depois de salvar a variável, o Render reinicia o serviço; repita o teste de origem e recarregue o Worker.
 
 ---
 
@@ -138,7 +147,7 @@ flowchart LR
 
 | Spec | Título | Status |
 | --- | --- | --- |
-| `001` | [platform-bootstrap](./specs/001-platform-bootstrap/spec.md) | Fases 1–3, 5 e 7 entregues; T041, deploy no Cloudflare e Fase 6 pendentes |
+| `001` | [platform-bootstrap](./specs/001-platform-bootstrap/spec.md) | Fases 1–3, 5 e 7 entregues; T041, T065 (CORS de produção) e Fase 6 pendentes |
 | `002` | `identity-auth-lgpd` | Planejada |
 | `003` | `task-lists-and-tasks` | Planejada |
 | `004` | `gamification-engine` | Planejada |
