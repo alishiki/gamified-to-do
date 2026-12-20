@@ -88,6 +88,12 @@ jobs:
         working-directory: frontend
         run: npm run build
 
+      - name: Validate Wrangler static assets deployment
+        working-directory: frontend
+        run: |
+          npx wrangler --version | grep -Fq "4.176.0"
+          npx wrangler deploy --dry-run
+
   security:
     name: Secret and dependency scanning
     runs-on: ubuntu-latest

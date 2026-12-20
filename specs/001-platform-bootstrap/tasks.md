@@ -139,7 +139,21 @@
 - [ ] T056 [P] Verificar que o backend não expõe `/actuator/env`, `/actuator/beans`, `/actuator/mappings` ou outros endpoints sensíveis
 - [ ] T057 Validar que não existem tabelas de negócio nem dados pessoais na migração `V0001__platform_event_publication.sql`
 - [ ] T058 Comparar cada endpoint implementado com o OpenAPI (método, rota, códigos HTTP, tipos de conteúdo e schemas) e comparar no `README.md` a estrutura, setup, variáveis de ambiente e CI com os arquivos correspondentes; corrigir divergências.
-- [ ] T059 Executar o fluxo final documentado em `specs/001-platform-bootstrap/quickstart.md` e confirmar os critérios AC-001 a AC-015; para AC-011/SC-003, validar a configuração da imagem e o health check em execução local. Registrar que a medição do limite de 60 s no Render Free está diferida para o teste E2E após o deploy, na feature `008-polish-e2e-and-deploy`.
+- [ ] T059 Executar o fluxo final documentado em `specs/001-platform-bootstrap/quickstart.md` e confirmar os critérios AC-001 a AC-016; para AC-011/SC-003, validar a configuração da imagem e o health check em execução local. Registrar que a medição do limite de 60 s no Render Free está diferida para o teste E2E após o deploy, na feature `008-polish-e2e-and-deploy`.
+
+---
+
+## Fase 7: Publicação do frontend via Cloudflare Workers
+
+**Objetivo**: adaptar os artefatos aprovados ao novo fluxo Workers Builds sem alterar o backend centralizador nem introduzir lógica dinâmica no Worker.
+
+- [x] T060 Criar `frontend/wrangler.jsonc` com o nome `gamified-to-do`, assets em `./dist` e fallback SPA para `index.html`; ignorar arquivos locais `.dev.vars*` e `.wrangler/`.
+- [x] T061 Adicionar `wrangler` `4.176.0` como `devDependency` exata em `frontend/package.json` e `package-lock.json`, conforme aprovação explícita e registro no ADR-0005.
+- [x] T062 Atualizar Constituição, ADRs relacionados, `spec.md`, `plan.md`, `README.md`, política de privacidade e `quickstart.md` para documentar Workers Builds, variável pública `VITE_API_BASE_URL`, origem CORS exata e provisionamento Render/Neon informado pela usuária sem registrar segredos.
+- [x] T063 Configurar no quickstart o projeto Cloudflare `gamified-to-do`, root `/frontend`, build `npm run build`, deploy `npx wrangler deploy` e preview `npx wrangler preview`; distinguir assets estáticos gratuitos de qualquer invocação dinâmica futura.
+- [x] T064 Configurar no `.github/workflows/ci.yml` a validação da versão Wrangler `4.176.0` e `npx wrangler deploy --dry-run`; executar `npm ci`, testes, lint, typecheck, build e dry-run em `frontend/`, confirmando que a configuração prepara `dist/` sem credenciais e sem publicar deployment.
+
+- [x] Fase 7 concluída — T060–T064 implementadas e validadas localmente; o deploy real e a confirmação da origem final dependem do Workers Builds/conta Cloudflare e permanecem pendentes.
 
 ---
 
@@ -256,3 +270,4 @@ T052 quickstart.md
 | 2026-12-19 | Fase 4 — US2 | T034–T040 | `Set-Location frontend; npm.cmd ci; npm.cmd test; npm.cmd run lint; npm.cmd run typecheck; npm.cmd run build` | PARCIAL — cinco testes AC-009 aprovados e build gerado; T041 aguarda verificação visual manual no navegador. |
 | 2026-12-19 | Fase 5 — US3 | T042–T054 | `docker build -t gamified-to-do-backend .\backend`; container executado com PostgreSQL 16 sintético, `USER=app`, resposta `UP` e prontidão local em 4,5 s (apenas diagnóstico, não representa Render); `Set-Location backend; .\mvnw.cmd -B verify`; frontend em cópia limpa: `npm.cmd ci`, `npm.cmd test`, `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build`, `npm.cmd audit --omit=dev --audit-level=high`; revisão dos pins/fluxos CI | PASS — Docker, 9 testes backend e 5 frontend aprovados; auditoria npm sem vulnerabilidades. `sslmode=required` foi corrigido para `require` após aprovação da usuária; plugin Maven Spring Boot gerenciado pelo parent foi declarado após aprovação explícita e registrado no plano para gerar o JAR executável. |
 | 2026-12-19 | Ajuste de execução local | T052 | `Set-Location backend; .\mvnw.cmd -B spring-boot:run`; `Invoke-RestMethod http://localhost:8080/api/v1/health` | PASS — aplicação iniciou no perfil `local` e respondeu `UP` / `gamified-to-do`; quickstart atualizado para separar validação e execução local. |
+| 2026-12-19 | Fase 7 — Cloudflare Workers | T060–T064 | Wrangler `4.176.0`; cópia limpa de `frontend/`: `npm.cmd ci`, `npm.cmd test`, `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build`, `npx.cmd wrangler deploy --dry-run`, `npm.cmd audit --omit=dev --audit-level=high`; `git diff --check` | PASS — config de assets e fallback SPA validados sem credenciais e sem deploy real. No worktree, `npm ci` inicialmente encontrou `EPERM` em binding nativo em uso; a validação completa passou em cópia limpa. O deploy real e a URL final permanecem pendentes no Cloudflare. |

@@ -103,7 +103,35 @@ npm.cmd run build
 
 **Resultado esperado**: todos os comandos passam e `frontend/dist/` é gerado. Com a API indisponível/lenta ou respondendo 502/503, a tela apresenta mensagem acessível de jardim acordando e novas tentativas com *backoff* limitado; com status `UP`, exibe a tela inicial conectada.
 
-## 5. Validar imagem e CI
+## 5. Configurar e validar Cloudflare Workers Builds
+
+No painel Cloudflare, crie o projeto **Workers Builds** conectado ao repositório GitHub `alishiki/gamified-to-do` e configure:
+
+| Campo | Valor |
+| --- | --- |
+| Project name | `gamified-to-do` |
+| Root directory | `/frontend` |
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` |
+| Preview command | `npx wrangler preview` |
+
+O build command é necessário para gerar `dist/`; não o deixe vazio. Wrangler `4.176.0` está fixado em `package.json` e `package-lock.json`, então `npx` usa o CLI local instalado por `npm ci`. O arquivo `frontend/wrangler.jsonc` publica `./dist` como Static Assets e encaminha rotas SPA sem arquivo correspondente para `index.html`. `.nvmrc` fixa Node.js `24.15.0` e `packageManager` fixa npm `11.12.1`, mantendo as versões de Workers Builds alinhadas ao CI.
+
+No ambiente de build do Cloudflare, defina `VITE_API_BASE_URL` com a URL HTTPS pública do backend no Render. Esse valor é incorporado ao JavaScript do navegador e não é segredo; não use o campo Encrypt para tratá-lo como credencial. No Render, ajuste `APP_ALLOWED_ORIGINS` para permitir a origem exata final do Worker ou do domínio próprio. A conta/configuração do token de deploy permanece no Cloudflare e nunca deve ser copiada para o repositório, para variáveis versionadas ou para logs.
+
+Para validar localmente, com o diretório `frontend/` como atual:
+
+```powershell
+npm.cmd ci
+npm.cmd run build
+npx.cmd wrangler deploy --dry-run
+```
+
+**Resultado esperado**: Wrangler valida a configuração e prepara os arquivos de `dist/` sem publicar um deployment e sem exigir token. Não execute `wrangler deploy` como parte dessa validação local. Requisições de assets estáticos são gratuitas e ilimitadas; qualquer lógica dinâmica adicionada futuramente ao Worker terá limites de invocação do plano Workers.
+
+**Provisionamento informado pela usuária em 2026-12-19**: backend já publicado no Render, tabelas do banco criadas no Neon e algumas variáveis de ambiente configuradas nos serviços. Este guia não registra URL, nome de variável, credencial ou valor de ambiente não fornecido; confirmar somente a URL pública da API e a origem final do Worker ao concluir o deploy.
+
+## 6. Validar imagem e CI
 
 Construir a imagem a partir da raiz:
 
@@ -134,7 +162,7 @@ Invoke-RestMethod http://localhost:18080/api/v1/health
 
 **Resultado esperado**: `status` igual a `UP` e `service` igual a `gamified-to-do`. Pare o container com Ctrl+C depois da validação; `--rm` remove somente esse container ao encerrar.
 
-O workflow `.github/workflows/ci.yml` deve executar em pull requests para `main` e pushes em `main`: `.\mvnw -B verify` com PostgreSQL service, validações npm, Gitleaks e OSV-Scanner nas versões fixadas no workflow, além de `npm audit --omit=dev --audit-level=high`. Advisories altos/críticos bloqueiam o CI mesmo sem correção upstream; não há supressão automática, e exceções exigem aprovação explícita da usuária com registro do advisory e risco. O único plugin Maven declarado é o `spring-boot-maven-plugin` gerenciado pelo parent 4.2.0 e aprovado para empacotar a imagem executável; nenhum plugin ou dependência é adicionado ao frontend.
+O workflow `.github/workflows/ci.yml` deve executar em pull requests para `main` e pushes em `main`: `.\mvnw -B verify` com PostgreSQL service, validações npm, verificação de Wrangler `4.176.0` e `npx wrangler deploy --dry-run`, Gitleaks e OSV-Scanner nas versões fixadas no workflow, além de `npm audit --omit=dev --audit-level=high`. Advisories altos/críticos bloqueiam o CI mesmo sem correção upstream; não há supressão automática, e exceções exigem aprovação explícita da usuária com registro do advisory e risco. O único plugin Maven declarado é o `spring-boot-maven-plugin` gerenciado pelo parent 4.2.0 e aprovado para empacotar a imagem executável. No frontend, Wrangler `4.176.0` é a dependência de desenvolvimento aprovada para Workers Builds.
 
 ## Notas de branch e limpeza
 

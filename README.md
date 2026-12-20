@@ -3,7 +3,7 @@
 Aplicação web de **lista de tarefas gamificada saudável** construída com **Spec-Driven Development (SDD)**, backend centralizador em **Java 25 + Spring Boot 4.2 + Spring Modulith 2.2** e frontend leve em **React + TypeScript + Vite** com SVGs em camadas.
 
 > [!NOTE]
-> **Estado atual do projeto:** Fases 1–3 e 5 da spec `001-platform-bootstrap` entregues. A validação visual manual do frontend (T041) e o refinamento transversal da Fase 6 permanecem pendentes. A implementação segue no **IntelliJ IDEA** via **GitHub Copilot + GitHub Spec Kit**.
+> **Estado atual do projeto:** Fases 1–3, 5 e 7 da spec `001-platform-bootstrap` entregues. A validação visual manual do frontend (T041), o deploy via Workers Builds e o refinamento transversal da Fase 6 permanecem pendentes. A implementação segue no **IntelliJ IDEA** via **GitHub Copilot + GitHub Spec Kit**.
 
 ---
 
@@ -11,7 +11,7 @@ Aplicação web de **lista de tarefas gamificada saudável** construída com **S
 
 ```mermaid
 flowchart LR
-    U["Navegador (Usuario 18+)"] --> CF["Cloudflare Pages (React + TS + Vite + SVGs)"]
+    U["Navegador (Usuario 18+)"] --> CF["Cloudflare Workers Static Assets (React + TS + Vite + SVGs)"]
     CF -->|"REST HTTPS / JWT em memoria / Cookie SameSite=None"| RD["Render Free (Docker / Java 25 Zulu / 512 MB)"]
     RD -->|"JDBC + HikariCP (3-5) / sslmode=require"| NE["Neon Free (PostgreSQL / US East)"]
     RD -->|"REST HTTPS (verificacao e reset)"| RS["Resend Free (E-mail transacional / US)"]
@@ -43,9 +43,9 @@ flowchart TD
 | --- | --- | --- |
 | Backend | **Java 25 (Zulu)**, builder `azul-zulu:25.38-25.0.5-jdk-headless-alpine3.23`, runtime `azul-zulu:25.38-25.0.5-jre-headless-alpine3.23`, **Maven Wrapper `3.9.16`**, **Spring Boot `4.2.0`**, **Spring Security `7.2.0`**, **Spring Modulith `2.2.0`**, **`NamedParameterJdbcTemplate`**, **Flyway**, **springdoc-openapi `3.1.1`** | **Render Free** (0.1 CPU / 512 MB RAM, 750 h/mês, `US East`) |
 | Banco | **PostgreSQL** | **Neon Free** (1 GB, 100 CU-hours/mês, 5 GB egress, *scale-to-zero* 5 min, PITR 6 h, `US East`) |
-| Frontend | **React/React DOM `19.3.1`**, **TypeScript `6.0.3`**, **Vite `8.4.4`**, **`@vitejs/plugin-react` `6.3.1`**, ESLint e plugins nas versões exatas do [ADR-0005](./docs/adr/0005-stack-dependencias-e-free-tier.md), mais SVGs modulares | **Cloudflare Pages** (banda/requisições estáticas ilimitadas) |
+| Frontend | **React/React DOM `19.3.1`**, **TypeScript `6.0.3`**, **Vite `8.4.4`**, **`@vitejs/plugin-react` `6.3.1`**, ESLint, plugins e Wrangler nas versões exatas do [ADR-0005](./docs/adr/0005-stack-dependencias-e-free-tier.md), mais SVGs modulares | **Cloudflare Workers Static Assets** (assets estáticos gratuitos e ilimitados; deploy via Workers Builds) |
 | E-mail | **Resend Free** via `RestClient` nativo (sem SDK extra) | 3.000 e-mails/mês, 100/dia (`US`) |
-| CI/CD | **GitHub Actions** (`ci.yml` com PostgreSQL *service container*) | PRs e merges para `main` |
+| CI/CD | **GitHub Actions** (`ci.yml` com PostgreSQL *service container* e dry-run Wrangler) + **Cloudflare Workers Builds** | CI em PRs/merges para `main`; deploy e previews via Wrangler |
 
 **Política de vulnerabilidades prevista na spec `001`:** advisory alto/crítico de dependência de produção falha `npm audit` e bloqueia o CI mesmo sem correção upstream; não há supressão automática. Uma exceção exige aprovação explícita da usuária e registro do advisory e do risco.
 
@@ -60,7 +60,8 @@ gamified-to-do/
 │   └── workflows/ci.yml     # CI de backend, frontend e segurança
 ├── .specify/                # Constituição v1.2.1, templates e scripts SDD
 ├── backend/                 # Java 25, Spring Boot, seis módulos e API de saúde
-├── frontend/                # Scaffold React + TypeScript + Vite
+├── frontend/                # React + TypeScript + Vite + Wrangler
+│   └── wrangler.jsonc       # Publicação de dist/ como Static Assets com fallback SPA
 ├── docs/
 │   ├── prd.md
 │   ├── adr/                 # 0001 a 0006 (Accepted)
@@ -101,6 +102,24 @@ gamified-to-do/
 | `APP_FRONTEND_BASE_URL` | Sim (spec `002`) | URL base para links de verificação e redefinição de senha |
 | `VITE_API_BASE_URL` | Sim (frontend) | URL pública da API backend |
 
+### Deploy do frontend no Cloudflare Workers
+
+No fluxo **Workers Builds**, conecte o repositório `alishiki/gamified-to-do` e configure:
+
+| Campo | Valor |
+| --- | --- |
+| Project name | `gamified-to-do` |
+| Root directory | `/frontend` |
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` |
+| Preview command | `npx wrangler preview` |
+
+O build gera `frontend/dist`; `frontend/wrangler.jsonc` publica esse diretório como assets estáticos e direciona rotas SPA sem arquivo correspondente para `index.html`. Configure `VITE_API_BASE_URL` no ambiente de build do Cloudflare com a URL pública do backend. É uma variável pública incorporada ao JavaScript do navegador, não uma credencial. No Render, `APP_ALLOWED_ORIGINS` deve incluir a origem exata do Worker ou do domínio próprio. O token de deploy é gerenciado pelo Cloudflare e não deve ser copiado para arquivos do repositório.
+
+O diretório `/frontend` contém `.nvmrc` para Node.js `24.15.0` e `package.json` fixa `npm@11.12.1` em `packageManager`, para alinhar Workers Builds às versões usadas no CI.
+
+O backend e o banco continuam no Render e Neon. Conforme informado pela usuária em 2026-12-19, o backend já foi publicado no Render, as tabelas foram criadas no Neon e algumas variáveis de ambiente foram configuradas nesses serviços; nenhum valor ou segredo é armazenado neste repositório. As requisições dos assets estáticos são gratuitas e ilimitadas; somente lógica dinâmica futura executada no Worker usará a quota de invocações Workers.
+
 ---
 
 ## 5. Fluxo Spec-Driven Development (SDD)
@@ -119,7 +138,7 @@ flowchart LR
 
 | Spec | Título | Status |
 | --- | --- | --- |
-| `001` | [platform-bootstrap](./specs/001-platform-bootstrap/spec.md) | Fases 1–3 e 5 entregues; T041 (validação visual) e Fase 6 pendentes |
+| `001` | [platform-bootstrap](./specs/001-platform-bootstrap/spec.md) | Fases 1–3, 5 e 7 entregues; T041, deploy no Cloudflare e Fase 6 pendentes |
 | `002` | `identity-auth-lgpd` | Planejada |
 | `003` | `task-lists-and-tasks` | Planejada |
 | `004` | `gamification-engine` | Planejada |
@@ -135,7 +154,7 @@ flowchart LR
 - **Público:** maiores de 18 anos (autodeclarado no cadastro).
 - **Minimização:** coletamos apenas e-mail, hash de senha e apelido opcional (zero gênero, nome civil, CPF ou dados sensíveis).
 - **Direitos da titular (art. 18):** exportação JSON, correção, revogação de consentimento opcional e **exclusão irreversível em cascata (*hard delete*)** de todos os registros da conta (sem histórico individualizado).
-- **Suboperadores / Transferência Internacional (art. 33 LGPD):** **Cloudflare Pages** (edge global, estáticos sem PII em repouso), **Render Free** (`US East`), **Neon Free** (`US East`, PITR 6 h) e **Resend Free** (`US`, e-mail transacional — ver risco residual documentado no [ADR-0004](./docs/adr/0004-autenticacao-seguranca-e-lgpd.md)).
+- **Suboperadores / Transferência Internacional (art. 33 LGPD):** **Cloudflare Workers Static Assets** (edge global, interface estática sem PII em repouso ou lógica dinâmica no Worker), **Render Free** (`US East`), **Neon Free** (`US East`, PITR 6 h) e **Resend Free** (`US`, e-mail transacional — ver risco residual documentado no [ADR-0004](./docs/adr/0004-autenticacao-seguranca-e-lgpd.md)).
 - **Incidentes (art. 48 / Res. CD/ANPD nº 15/2024):** ver [procedimento-incidentes.md](./docs/lgpd/procedimento-incidentes.md) (retenção mínima de 5 anos sem PII excessivo).
 - **Política de Privacidade (rascunho v1.0.0):** ver [politica-privacidade-rascunho.md](./docs/lgpd/politica-privacidade-rascunho.md).
 

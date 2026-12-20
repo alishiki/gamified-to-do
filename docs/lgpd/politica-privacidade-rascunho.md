@@ -49,7 +49,7 @@ Para operar a aplicação em infraestrutura de nuvem gratuita, utilizamos os sub
 
 | Suboperador | Papel | Localização | Prazo natural em backups/logs |
 | --- | --- | --- | --- |
-| **Cloudflare Pages** | Entrega estática da interface web (sem dados de conta armazenados em repouso) | Rede global (CDN) | Logs técnicos transitórios |
+| **Cloudflare Workers (Static Assets)** | Entrega estática da interface web (sem dados de conta armazenados em repouso nem lógica dinâmica no Worker) | Rede global (edge/CDN) | Logs técnicos transitórios |
 | **Render** | Execução da API backend em container | Estados Unidos (`US East`) | Logs operacionais transitórios sem PII |
 | **Neon** | Banco de dados PostgreSQL | Estados Unidos (`US East`) | **Instant Restore (PITR) de 6 horas** (expurgo natural) |
 | **Resend** | Envio de e-mails transacionais (verificação de conta e redefinição de senha) | Estados Unidos | Retenção de metadados/logs conforme política do provedor |

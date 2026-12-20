@@ -19,11 +19,11 @@ Para respeitar os limites do **Neon Free** (5 GB *egress*/mês) e **Render Free*
 
 ## Decisão
 
-1. **Armazenamento estático no Cloudflare Pages:**
+1. **Armazenamento estático no Cloudflare Workers:**
    - Todos os SVGs modulares vivem em `frontend/public/assets/`:
      - `avatar/{layer}/{item_slug}.svg` (ex.: `skin/`, `hair_back/`, `eyes/`, `makeup/`, `outfit/`, `hair_front/`, `accessory/`).
      - `garden/plots/` e `garden/plants/{plant_slug}/{stage}.svg` (`seed`, `sprout`, `budding`, `bloomed`).
-   - Servidos como assets estáticos imutáveis (cache CDN longo, banda ilimitada gratuita, zero *egress* do banco).
+   - Servidos como *Static Assets* imutáveis a partir de `frontend/dist`, com cache edge e fallback SPA configurados em `frontend/wrangler.jsonc` (requisições de assets gratuitas e ilimitadas, zero *egress* do banco).
 
 2. **Estado leve em JSONB no PostgreSQL (apenas identificadores/slugs):**
    - **Avatar (`avatar_profiles.appearance_json`):**

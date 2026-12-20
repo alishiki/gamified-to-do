@@ -28,9 +28,9 @@ Este ADR formaliza a aprovação inicial da stack base que será aplicada a part
 | Banco de Dados | **PostgreSQL (Neon Free)** | 1 GB, 100 CU-hours/mês, 5 GB egress, 10 branches, *scale-to-zero* em 5 min, *Instant Restore* 6 h, região **US East**. |
 | Hospedagem Backend | **Render Free** | Docker, 0.1 CPU / 512 MB RAM, 750 h/mês, região **US East**. |
 | Runtime Frontend | **Node.js `24.x`** (local `24.15.0` / `npm.cmd 11.12.1`) | Travar versão no `ci.yml` e `.nvmrc` (ou `engines` no `package.json`). |
-| Frontend & Hosting | **React + TypeScript + Vite** no **Cloudflare Pages** | Versões exatas gravadas em `package.json` + `package-lock.json` na `spec 001`. |
+| Frontend & Hosting | **React + TypeScript + Vite** como *Static Assets* no **Cloudflare Workers**, publicados com Wrangler | Versões exatas gravadas em `package.json` + `package-lock.json` na `spec 001`; build de `frontend/dist` e previews por branch. |
 | E-mail Transacional | **Resend Free** (API REST HTTPS) | 3.000/mês, 100/dia, sem SDK extra (usa `RestClient` nativo). |
-| CI/CD | **GitHub Actions** (`ci.yml`) | PostgreSQL real via *service container* + build/lint/typecheck/test + verificação de segredos/dependências. |
+| CI/CD | **GitHub Actions** (`ci.yml`) + **Cloudflare Workers Builds** | GitHub Actions valida PostgreSQL real, build/lint/typecheck/test e segurança; Workers Builds publica frontend em `main` e cria previews por branch. |
 
 ### 2. Registro de Dependências Backend Aprovadas (`backend/pom.xml`)
 
@@ -67,8 +67,9 @@ A usuária aprovou em 2026-12-18 as versões estáveis exatas abaixo, consultada
 | `typescript` | `6.0.3` | Verificação estática e build tipado; versão compatível com `typescript-eslint` aprovado. | JavaScript sem verificação estática. | Somente build; Apache-2.0. |
 | `eslint`, `@eslint/js` | `10.17.0`, `10.0.1` | Lint com configuração flat atual. | Lint manual ou ferramenta adicional. | Somente desenvolvimento; MIT. |
 | `typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh`, `globals` | `8.76.0`, `7.1.1`, `0.5.8`, `17.15.0` | Regras de lint para TypeScript, hooks e refresh React, e globais do navegador. | Regras próprias duplicadas ou outro linter. | Somente desenvolvimento; MIT; sem impacto no runtime. |
+| `wrangler` | `4.176.0` | CLI oficial do Cloudflare Workers para validar configuração, publicar assets estáticos e criar previews a partir de `frontend/`. | `npx` sem versão fixa poderia baixar versões diferentes; fluxo manual de upload não reproduz build, preview nem histórico de versões. | Somente desenvolvimento/deploy; MIT ou Apache-2.0; pacote de aproximadamente 9 MB instalado no ambiente de build, não incluído no bundle do navegador; sem lógica dinâmica nem coleta adicional de dados. Requisições de assets estáticos são gratuitas e ilimitadas; código dinâmico futuro obedecerá à quota Workers Free. |
 
-As versões foram consultadas em 2026-12-18. `typescript-eslint` `8.76.0` declara suporte a TypeScript `<6.1.0`, portanto TypeScript `6.0.3` é a versão estável mais recente compatível consultada. Qualquer pacote adicional (por exemplo, router, framework de testes ou biblioteca de ícones) exige aprovação prévia explícita em spec/plan/ADR, conforme Princípio XI.
+As versões iniciais foram consultadas em 2026-12-18. A usuária aprovou em 2026-12-19 adicionar `wrangler` `4.176.0` como `devDependency` exata para o novo fluxo Workers Builds; a versão foi conferida no registro npm no momento da aprovação. `typescript-eslint` `8.76.0` declara suporte a TypeScript `<6.1.0`, portanto TypeScript `6.0.3` é a versão estável mais recente compatível consultada. Qualquer pacote adicional (por exemplo, router, framework de testes ou biblioteca de ícones) exige aprovação prévia explícita em spec/plan/ADR, conforme Princípio XI.
 
 ### 4. Ajuste Operacional JVM & Container (Render Free — 512 MB RAM)
 
@@ -114,3 +115,10 @@ O workflow deve baixar os binários oficiais nas versões acima, confirmar suas 
 
 - **Positivas:** controle total de RAM, zero drift de Swagger/OpenAPI, custo zero de infraestrutura no MVP e governança explícita de licenças e dependências.
 - **Custos / Atenções:** validar no build da `spec 001` a disponibilidade das tags Zulu aprovadas e dos starters modularizados do Boot 4.2; qualquer substituição de tag ou versão exige nova aprovação prévia conforme o Princípio XI. Os scanners aprovados consomem minutos de CI, mas não alteram o free-tier de produção nem os manifests de dependências.
+
+### 6. Publicação do frontend via Cloudflare Workers Builds (aprovada em 2026-12-19)
+
+- Configuração versionada em `frontend/wrangler.jsonc`, com `assets.directory` em `./dist` e fallback SPA para `index.html`; não há código de aplicação executado no Worker.
+- Workers Builds conecta o repositório `alishiki/gamified-to-do` com diretório `/frontend`, comando de build `npm run build`, deploy `npx wrangler deploy` e preview `npx wrangler preview`.
+- `VITE_API_BASE_URL` é uma variável pública de build, não um segredo. A origem de produção efetiva do Worker ou do domínio próprio deve ser adicionada explicitamente a `APP_ALLOWED_ORIGINS` no Render. O token de deploy permanece no Cloudflare e nunca no repositório.
+- O backend permanece no Render e PostgreSQL permanece no Neon. A usuária informou que o backend e as tabelas já foram provisionados e que algumas variáveis de ambiente foram configuradas; valores e nomes não foram fornecidos nem registrados neste ADR.

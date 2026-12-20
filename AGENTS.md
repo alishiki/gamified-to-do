@@ -23,6 +23,7 @@ Instruções curtas e objetivas para **GitHub Copilot (IntelliJ + Spec Kit)** e 
 - **Persistência (ADR-0002):** `NamedParameterJdbcTemplate` + migrations Flyway imutáveis + `@Transactional` + `WHERE user_id = :userId` + `ON DELETE CASCADE` para *hard delete* LGPD.
 - **Dados sintéticos (Princípio VII):** **nunca** inserir e-mails reais, nomes civis, senhas, tokens, dumps ou logs reais em prompts, specs, exemplos Swagger, commits ou testes (usar `@sintetico.test` / `example.com`).
 - **Após cada implementação nova de funcionalidade**, atualizar o manual de instruções "quickstart.md" (para cada `specs/NNN-feature/quickstart.md`) com comandos, variáveis e resultados esperados para validação local.
+- **Deploy frontend:** Workers Builds executa na raiz `/frontend`; preservar `wrangler.jsonc`, a versão fixada de Wrangler e a variável pública de build `VITE_API_BASE_URL`. Nunca versionar tokens Cloudflare; a origem final deve ser permitida exatamente em `APP_ALLOWED_ORIGINS`.
 ---
 
 ## 3. Fluxo Spec Kit no IntelliJ + Copilot

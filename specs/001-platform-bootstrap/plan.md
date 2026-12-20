@@ -4,29 +4,31 @@
 
 ## Resumo
 
-Reorganizar o repositório como monorepo `backend/` + `frontend/`, inicializar o backend Java 25/Spring Boot 4.2.0 com os seis módulos Spring Modulith, PostgreSQL/Flyway, segurança *default deny*, saúde e contrato OpenAPI; criar o scaffold React + TypeScript + Vite com tratamento de *cold start*; e configurar CI para PostgreSQL real, builds, segredos e vulnerabilidades. Serão usadas somente dependências aprovadas no ADR-0005 e CLIs de CI aprovadas pela spec. Não serão adicionados plugins ao `pom.xml` ou ao `package.json`.
+Reorganizar o repositório como monorepo `backend/` + `frontend/`, inicializar o backend Java 25/Spring Boot 4.2.0 com os seis módulos Spring Modulith, PostgreSQL/Flyway, segurança *default deny*, saúde e contrato OpenAPI; criar o scaffold React + TypeScript + Vite com tratamento de *cold start*; publicar os assets estáticos do frontend em Cloudflare Workers via Wrangler; e configurar CI para PostgreSQL real, builds, segredos e vulnerabilidades. Serão usadas somente dependências aprovadas no ADR-0005 e CLIs de CI aprovadas pela spec.
 
 ## Contexto Técnico
 
 **Linguagem/Versão**: Java 25 (Zulu), TypeScript 6.0.3; Node.js 24.15.0, npm 11.12.1; Apache Maven Wrapper 3.9.16.
 
-**Dependências Primárias**: Spring Boot 4.2.0, Spring Security 7.2.0, Spring Modulith 2.2.0, Flyway e `NamedParameterJdbcTemplate`; `springdoc-openapi-starter-webmvc-ui` 3.1.1; frontend com as versões exatas aprovadas no ADR-0005: React/React DOM 19.3.1, Vite 8.4.4, `@vitejs/plugin-react` 6.3.1, TypeScript 6.0.3, ESLint 10.17.0, além dos tipos e plugins aprovados. Nenhum pacote fora dessa lista nem plugin novo nos manifestos.
+**Dependências Primárias**: Spring Boot 4.2.0, Spring Security 7.2.0, Spring Modulith 2.2.0, Flyway e `NamedParameterJdbcTemplate`; `springdoc-openapi-starter-webmvc-ui` 3.1.1; frontend com as versões exatas aprovadas no ADR-0005: React/React DOM 19.3.1, Vite 8.4.4, `@vitejs/plugin-react` 6.3.1, TypeScript 6.0.3, ESLint 10.17.0, Wrangler 4.176.0, além dos tipos e plugins aprovados.
 
 **Armazenamento**: PostgreSQL; apenas a tabela técnica `event_publication` nesta feature, criada por Flyway. Sem tabelas de negócio.
 
-**Testes**: JUnit/Spring Boot Test/Spring Modulith Test no backend, com PostgreSQL real; `npm run lint`, `npm run typecheck` (`tsc --noEmit`) e `npm run build` no frontend; validações de segurança/dependências no GitHub Actions.
+**Testes**: JUnit/Spring Boot Test/Spring Modulith Test no backend, com PostgreSQL real; `npm run lint`, `npm run typecheck`, `npm run build` e `npx wrangler deploy --dry-run` no frontend; validações de segurança/dependências no GitHub Actions.
 
-**Plataforma Alvo**: CI GitHub Actions; builder Docker `azul-zulu:25.38-25.0.5-jdk-headless-alpine3.23` com Maven Wrapper 3.9.16 e runtime `azul-zulu:25.38-25.0.5-jre-headless-alpine3.23` no Render Free (512 MB); frontend estático em Cloudflare Pages.
+**Plataforma Alvo**: CI GitHub Actions; builder Docker `azul-zulu:25.38-25.0.5-jdk-headless-alpine3.23` com Maven Wrapper 3.9.16 e runtime `azul-zulu:25.38-25.0.5-jre-headless-alpine3.23` no Render Free (512 MB); assets frontend estáticos em Cloudflare Workers via Workers Builds.
 
 **Tipo de Projeto**: Aplicação web monolítica modular com frontend React e API REST Spring Boot.
 
 **Metas de Desempenho**: Manter o backend dentro de 512 MB com `-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError`; pool HikariCP de 4 conexões e timeout de conexão de 15 s. O endpoint `/api/v1/health` não consulta o banco; o frontend tolera o *cold start* do backend.
 
-**Restrições**: Somente os seis módulos e contratos desta spec; acesso a dados via JDBC/Flyway; CORS por origem exata; cabeçalhos padrão do Spring Security habilitados sem customizações; `/api/v1/health` e `/actuator/health` públicos e demais rotas bloqueadas por padrão. A rota de readiness `/actuator/health` será um adaptador MVC sobre a agregação `HealthEndpoint` do Actuator: excluir a exposição HTTP nativa de `health`, manter `management.endpoint.health.show-details=never`, retornar somente `status: UP` quando pronto e usar o formatador `ProblemDetail` compartilhado para `503` quando não estiver pronto. O agregador fica disponível pela exposição JMX restrita a `health`, necessária no Boot 4 para mantê-lo ativo sem publicar a rota HTTP nativa. Não depender do `@RestControllerAdvice` para transformar a resposta normal do Actuator. OpenAPI/Swagger habilitados apenas fora de `prod`; CI sem novas dependências Maven ou npm. Todas as versões frontend aprovadas serão fixadas sem `^`/`~` nos manifestos e lockfile. Advisories altos/críticos sem correção upstream falham o CI e bloqueiam o merge, sem supressão automática.
+**Restrições**: Somente os seis módulos e contratos desta spec; acesso a dados via JDBC/Flyway; CORS por origem exata; cabeçalhos padrão do Spring Security habilitados sem customizações; `/api/v1/health` e `/actuator/health` públicos e demais rotas bloqueadas por padrão. A rota de readiness `/actuator/health` será um adaptador MVC sobre a agregação `HealthEndpoint` do Actuator: excluir a exposição HTTP nativa de `health`, manter `management.endpoint.health.show-details=never`, retornar somente `status: UP` quando pronto e usar o formatador `ProblemDetail` compartilhado para `503` quando não estiver pronto. O agregador fica disponível pela exposição JMX restrita a `health`, necessária no Boot 4 para mantê-lo ativo sem publicar a rota HTTP nativa. Não depender do `@RestControllerAdvice` para transformar a resposta normal do Actuator. OpenAPI/Swagger habilitados apenas fora de `prod`; sem novas dependências Maven e apenas dependências npm aprovadas, incluindo Wrangler `4.176.0`. Todas as versões frontend aprovadas serão fixadas sem `^`/`~` nos manifestos e lockfile. Advisories altos/críticos sem correção upstream falham o CI e bloqueiam o merge, sem supressão automática.
 
 **Exceção aprovada pela usuária em 2026-12-19**: declarar `spring-boot-maven-plugin` em `backend/pom.xml`, sem versão própria (gerenciada pelo parent Spring Boot 4.2.0), para produzir o JAR executável requerido pelo container. A primeira execução de T054 confirmou que o JAR sem o plugin não tinha `Main-Class` (`no main manifest attribute`) e o container não iniciava. A inclusão ativa o empacotamento/repackage já fornecido pela stack aprovada; não adiciona dependência de runtime nem versão externa.
 
-**Escopo**: Estrutura do monorepo, seis módulos vazios e verificados, API de saúde, configuração técnica/eventos, scaffold frontend, Dockerfile, CI e atualização do README. Autenticação, dados de domínio, moedas e endpoints de negócio ficam fora desta feature.
+**Aprovação registrada pela usuária em 2026-12-19**: migrar Cloudflare Pages para Workers Static Assets e adicionar Wrangler `4.176.0` como `devDependency` exata. A licença é MIT ou Apache-2.0; a ferramenta só é usada em build/deploy/preview e não entra no bundle cliente. Workers Builds executa na raiz `/frontend`, com `npm run build`, `npx wrangler deploy` e `npx wrangler preview`; o config aponta `./dist` e usa fallback SPA. A URL pública do Worker deve ser autorizada no CORS do backend no Render.
+
+**Escopo**: Estrutura do monorepo, seis módulos vazios e verificados, API de saúde, configuração técnica/eventos, scaffold frontend e publicação como Workers Static Assets via Wrangler, Dockerfile, CI e documentação atualizada. Autenticação, dados de domínio, moedas e endpoints de negócio ficam fora desta feature.
 
 ## Verificação da Constituição
 
@@ -82,6 +84,7 @@ backend/
 frontend/
 ├── package.json
 ├── package-lock.json
+├── wrangler.jsonc
 ├── index.html
 └── src/
     ├── components/

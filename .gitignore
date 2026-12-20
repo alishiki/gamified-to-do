@@ -5,6 +5,8 @@ build/
 *.log
 .env*
 !.env.example
+.dev.vars*
+.wrangler/
 Thumbs.db
 *.tmp
 *.swp

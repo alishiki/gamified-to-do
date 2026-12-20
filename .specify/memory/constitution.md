@@ -1,10 +1,10 @@
 <!--
 Sync Impact Report
-Version change: 1.2.0 -> 1.2.1
-Modified principles: I. Idioma e Nomenclatura (explicita o idioma dos artefatos SDD)
+Version change: 1.2.1 -> 1.2.2
+Modified principles: IV. Stack e Infraestrutura, VI. Segurança e Observabilidade, VII. Privacidade e LGPD
 Added sections: none
 Removed sections: none
-Follow-up TODOs: remover este relatório antes do commit.
+Follow-up TODOs: none
 -->
 
 # gamified-to-do (Jardim de Tarefas) — Constitution
@@ -31,9 +31,9 @@ Follow-up TODOs: remover este relatório antes do commit.
 ### IV. Stack, Versões Travadas e Infraestrutura Free-Tier
 - **Backend:** **Java 25 (Zulu)**, **Apache Maven 3.9.16**, **Spring Boot 4.2.x**, **Spring Security 7.2.x**, **Spring Modulith 2.2.x**, **`NamedParameterJdbcTemplate` (ou JPA)** e **Flyway**, empacotados em Docker no **Render Free** (0.1 CPU / 512 MB RAM, 750h/mês).
 - **Banco de dados:** **PostgreSQL no Neon Free** (1 GB, 100 CU-hours/mês, 5 GB egress, 10 branches, *scale-to-zero* em 5 min).
-- **Frontend:** **React + TypeScript + Vite** hospedado no **Cloudflare Pages** (banda e requisições estáticas ilimitadas e preview deployments em PRs).
+- **Frontend:** **React + TypeScript + Vite** hospedado como *Static Assets* no **Cloudflare Workers**, com build/deploy via Wrangler e previews por branch. Requisições de assets estáticos são gratuitas e ilimitadas; qualquer lógica dinâmica futura no Worker deve respeitar os limites do plano contratado.
 - **Assets 2D:** **SVGs modulares em camadas** controladas por JSON no banco, servidos como estáticos pelo frontend (sem engines pesadas nem *egress* extra do banco).
-- **CI/CD:** **GitHub Actions** (`ci.yml` em PRs para `main` + deploy contínuo após merge).
+- **CI/CD:** **GitHub Actions** (`ci.yml`) valida PRs e pushes em `main`; **Cloudflare Workers Builds** publica o frontend em `main` e cria previews de branches.
 - **Limites operacionais:** manter a JVM ajustada para 512 MB RAM (ex.: `-XX:MaxRAMPercentage=70 -XX:+UseSerialGC`), pool HikariCP enxuto (3–5 conexões) e tratamento amigável de *cold start* (~1 min) na UI.
 - Nenhuma versão explícita de linguagem, build tool ou runtime deve ser removida ou alterada no `pom.xml`, `package.json`, `Dockerfile` ou CI sem ADR aprovado.
 
@@ -45,7 +45,7 @@ Follow-up TODOs: remover este relatório antes do commit.
 - Quando houver exclusão de conta (LGPD), os identificadores pessoais devem ser eliminados ou anonimizados de forma irreversível, mantendo a consistência referencial sem permitir reidentificação.
 
 ### VI. Segurança e Observabilidade
-- **Autenticação:** senhas com `Argon2` ou `BCrypt`; *access token* JWT de curta duração (15 min) em memória e *refresh token* rotativo em cookie `HttpOnly; Secure; SameSite=None` (cross-origin `pages.dev` ↔ `onrender.com`).
+- **Autenticação:** senhas com `Argon2` ou `BCrypt`; *access token* JWT de curta duração (15 min) em memória e *refresh token* rotativo em cookie `HttpOnly; Secure; SameSite=None` (cross-origin `workers.dev` ou domínio próprio ↔ `onrender.com`).
 - **Autorização *ownership-scoped*:** todo acesso a dados privados filtra pelo `user_id` extraído do token autenticado — nunca de parâmetros enviados pelo cliente (anti-IDOR).
 - **Borda e validação:** CORS restrito à origem exata do frontend, validação obrigatória (`@Valid`) em DTOs, erros padronizados via `ProblemDetail` (RFC 9457) sem *stack traces* e *rate limiting* em auth/compras.
 - **Segredos e logs:** segredos apenas em variáveis de ambiente (nunca em código, commits ou logs); logs claros e estruturados para fluxos críticos e erros, sem expor dados sensíveis nem pessoais (PII).
@@ -55,7 +55,7 @@ Follow-up TODOs: remover este relatório antes do commit.
 - **Privacy by Design & Minimização (art. 6º e art. 46, § 2º):** a IA não deve propor, modelar nem gerar coleta de dados pessoais sem finalidade legítima e necessária ao fluxo especificado. Proibido criar campos de dados pessoais sensíveis (ex.: saúde, raça, religião, biometria) ou telemetria/rastreamento de terceiros sem base legal definida e aprovação explícita em spec/ADR.
 - **Transparência e Consentimento:** todo fluxo de coleta exige registro de finalidade, base legal e versão aceita de Termos/Política de Privacidade; consentimentos opcionais (ex.: comunicações futuras) nunca podem vir pré-marcados e devem ser revogáveis a qualquer momento.
 - **Direitos da Titular (art. 18):** a arquitetura deve prever endpoints autenticados para acesso/exportação dos próprios dados, correção, revogação de consentimento e exclusão ou anonimização irreversível da conta e dados associados (lembrando que pseudonimização ainda configura dado pessoal).
-- **Transferência Internacional e Suboperadores (art. 33 / Res. CD/ANPD nº 19/2024):** documentar no `README.md`/Política de Privacidade em quais países os dados são processados (**Cloudflare Pages**, **Render Free**, **Neon Free**) e adotar salvaguardas aplicáveis (ex.: escolha de região compatível ou cláusulas-padrão contratuais da ANPD quando aplicável).
+- **Transferência Internacional e Suboperadores (art. 33 / Res. CD/ANPD nº 19/2024):** documentar no `README.md`/Política de Privacidade em quais países os dados são processados (**Cloudflare Workers**, **Render Free**, **Neon Free**) e adotar salvaguardas aplicáveis (ex.: escolha de região compatível ou cláusulas-padrão contratuais da ANPD quando aplicável).
 - **Resposta a Incidentes (art. 48 / Res. CD/ANPD nº 15/2024):** manter logs de auditoria suficientes (sem PII excessivo) e processo documentado para avaliação e eventual notificação à ANPD e às titulares em caso de incidente com risco ou dano relevante (prazo geral de 3 dias úteis; em dobro se agente de pequeno porte pela Res. nº 2/2022) e retenção do registro por no mínimo 5 anos.
 - **Dúvida legal = parada obrigatória:** se uma spec tocar em coleta adicional, retenção, compartilhamento ou dados de menores, a IA deve **parar e perguntar** antes de implementar.
 
@@ -101,4 +101,4 @@ Follow-up TODOs: remover este relatório antes do commit.
 - Esta constituição prevalece sobre sugestões ad-hoc de agentes.
 - Mudanças seguem **SemVer** (`MAJOR` incompatível, `MINOR` novo princípio/seção, `PATCH` ajuste textual) e atualizam `Last Amended`.
 
-**Version**: 1.2.1 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-18
+**Version**: 1.2.2 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-19

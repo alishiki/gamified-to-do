@@ -86,7 +86,7 @@ flowchart LR
 ## 6. Escopo do MVP vs Pós-MVP
 
 ### Dentro do MVP (Specs `001` a `008`)
-1. Plataforma web em nuvem (*free tier*): frontend estático no **Cloudflare Pages**, backend Docker no **Render Free**, banco PostgreSQL no **Neon Free** e envio transacional via **Resend Free**.
+1. Plataforma web em nuvem (*free tier*): frontend estático como **Cloudflare Workers Static Assets**, backend Docker no **Render Free**, banco PostgreSQL no **Neon Free** e envio transacional via **Resend Free**.
 2. Autenticação completa: cadastro (18+, e-mail/senha/apelido opcional, aceite versionado), verificação de e-mail, login, refresh rotativo cross-origin, logout, recuperação de senha por e-mail e endpoints LGPD (exportar JSON, editar dados, revogar consentimento opcional, **exclusão irreversível em cascata**).
 3. Listas, tarefas e subtarefas com exclusão sem punição e histórico de concluídas (sem desmarcar tarefa/subtarefa concluída no MVP).
 4. Motor de gamificação atômico e idempotente: XP/moedas por categoria + esforço estimado, medalhas `floor(n/3)` por tarefa + 1 bônus ao concluir a lista inteira, 7 níveis estáticos e ledgers imutáveis.

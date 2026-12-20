@@ -69,7 +69,7 @@ flowchart TD
    │       ├── main/java/org/gamifiedtodo/{identity,tasks,gamification,garden,avatar,shop}/
    │       ├── main/resources/db/migration/
    │       └── test/java/org/gamifiedtodo/
-   ├── frontend/             # React + TypeScript + Vite (Cloudflare Pages)
+   ├── frontend/             # React + TypeScript + Vite (Cloudflare Workers Static Assets)
    │   ├── public/assets/    # SVGs modulares estáticos em camadas
    │   └── src/
    ├── docs/                 # PRD, ADRs, documentos LGPD

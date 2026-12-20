@@ -9,7 +9,7 @@
 
 ## Contexto
 
-O `gamified-to-do` atende usuárias autenticadas pela web em arquitetura *cross-origin* (`pages.dev` ↔ `onrender.com`), trata dados pessoais (e-mail, credenciais, apelido opcional e textos livres de tarefas) e, por decisão explícita do MVP, inclui **envio transacional de e-mail** (verificação de conta e redefinição de senha) e **exclusão irreversível em cascata (*hard delete*)**.
+O `gamified-to-do` atende usuárias autenticadas pela web em arquitetura *cross-origin* (`workers.dev` ou domínio próprio ↔ `onrender.com`), trata dados pessoais (e-mail, credenciais, apelido opcional e textos livres de tarefas) e, por decisão explícita do MVP, inclui **envio transacional de e-mail** (verificação de conta e redefinição de senha) e **exclusão irreversível em cascata (*hard delete*)**.
 
 ---
 
@@ -62,7 +62,7 @@ O `gamified-to-do` atende usuárias autenticadas pela web em arquitetura *cross-
 
 | Suboperador | Finalidade | Região / Local de Armazenamento | Expurgo / Backup Natural | Observações LGPD |
 | --- | --- | --- | --- | --- |
-| **Cloudflare Pages** | Hospedagem estática do frontend e CDN | Rede global edge (sem PII armazenado em repouso) | Assets estáticos sem dados de usuárias | Logs de borda técnicos sob termos/DPA da Cloudflare |
+| **Cloudflare Workers (Static Assets)** | Hospedagem estática do frontend e CDN | Rede global edge (sem PII armazenado em repouso) | Assets estáticos sem dados de usuárias | Logs de borda técnicos sob termos/DPA da Cloudflare; a aplicação não executa lógica dinâmica no Worker |
 | **Render Free** | Execução do container backend (Docker) | **US East** (Estados Unidos) | Logs transitórios de runtime (sem PII) | Termos/DPA padrão do provedor; transferência internacional documentada |
 | **Neon Free** | Banco PostgreSQL | **US East** (Estados Unidos) | **Instant Restore (PITR) de 6 horas** (máx. 1 GB WAL) | Após *hard delete*, dados saem do estado ativo imediatamente e expiram naturalmente da janela de 6 h |
 | **Resend Free** | E-mail transacional (verificação e reset) | **Estados Unidos** (armazenamento central e logs de API) | Retenção de logs conforme política do plano Free | Fornece DPA padrão (não assina cláusulas customizadas específicas por país/ANPD); avaliar risco e alternativas caso o projeto escale para produção pública ampla |
