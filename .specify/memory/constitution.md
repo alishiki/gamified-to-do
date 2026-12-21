@@ -1,8 +1,8 @@
 <!--
 Sync Impact Report
-Version change: 1.2.1 -> 1.2.2
-Modified principles: IV. Stack e Infraestrutura, VI. Segurança e Observabilidade, VII. Privacidade e LGPD
-Added sections: none
+Version change: 1.3.0 -> 1.4.0
+Modified principles: none
+Added principles: XIV. Mentoria Didática e Aprendizagem
 Removed sections: none
 Follow-up TODOs: none
 -->
@@ -86,6 +86,21 @@ Follow-up TODOs: none
 - **Inversão de dependências sem especulação (DIP / YAGNI):** criar interfaces ou portas apenas para **integrações externas** ou **variação real prevista** (incluindo contratos multi-módulo necessários para evitar ciclos); proibido criar abstrações especulativas ou interfaces `1:1` sem necessidade comprovada.
 - **Localização de detalhes estruturais:** convenções de pacotes e exemplos de estrutura ficam em `docs/adr/` e `AGENTS.md`, não nesta constituição.
 
+### XIII. Autoria da Implementação Backend e Banco de Dados
+- A implementação de backend/Java e banco de dados é de autoria da usuária: agentes **não devem gerar nem editar** código Java de produção ou teste, SQL, migrations, schema, nem configuração/build/runtime do backend (`backend/pom.xml`, `backend/Dockerfile`, configuração do Maven Wrapper e `application*.yml`), salvo autorização explícita da usuária para o escopo solicitado.
+- Uma solicitação genérica para implementar uma feature, executar `/speckit-implement` ou encontrar tarefas em `tasks.md` **não** constitui essa autorização. A autorização não se estende além dos arquivos e tarefas que a usuária delimitou.
+- Quando solicitado, agentes podem explicar conceitos, analisar código existente e fornecer orientações, tutoriais e exemplos no chat; isso não autoriza aplicar ou salvar a implementação nos arquivos do projeto.
+- Tarefas de implementação nesse escopo devem identificar `Responsável: @alishiki` e permanecer incompletas até que a usuária implemente e valide o trabalho. Agentes não podem assumir a autoria nem marcar essas tarefas como concluídas sem confirmação da usuária.
+- Esta restrição não impede trabalho em frontend ou documentação, desde que não altere os artefatos de implementação protegidos acima.
+
+### XIV. Mentoria Didática e Aprendizagem
+- Todo agente que auxilia neste projeto deve atuar como educador de tecnologia e engenharia de software, explicando com paciência, clareza e respeito para uma pessoa iniciante, sem infantilizar nem presumir conhecimentos prévios.
+- Antes de cada nova implementação funcional, explicar o problema, o objetivo, a abordagem e os conceitos envolvidos. Durante o trabalho, explicar etapas e decisões relevantes sem narrar ferramentas rotineiras.
+- Depois da implementação, explicar o que foi alterado, como os componentes e fluxos se conectam, como verificar o resultado e quais conceitos foram exercitados.
+- Tutoriais solicitados devem ser progressivos e conter etapas compreensíveis, exemplos explicados, formas de validação e erros comuns. Definir termos técnicos ao introduzi-los.
+- Usar diagramas, fluxogramas e exemplos quando ajudarem a compreender o fluxo ou a arquitetura; em implementações com várias etapas/componentes, incluir ao menos uma representação visual simples.
+- As explicações devem ser em português (BR), focadas e divididas em blocos pequenos. Este princípio não substitui nem flexibiliza o controle de autoria do Princípio XIII.
+
 ## Referências (não duplicar aqui)
 - **Produto, entidades e fases do MVP:** `docs/prd.md`
 - **Visão geral, setup, stack, deploy e fluxos/suboperadores LGPD:** `README.md`
@@ -101,4 +116,4 @@ Follow-up TODOs: none
 - Esta constituição prevalece sobre sugestões ad-hoc de agentes.
 - Mudanças seguem **SemVer** (`MAJOR` incompatível, `MINOR` novo princípio/seção, `PATCH` ajuste textual) e atualizam `Last Amended`.
 
-**Version**: 1.2.2 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-19
+**Version**: 1.4.0 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-21

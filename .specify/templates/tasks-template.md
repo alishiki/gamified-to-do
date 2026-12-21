@@ -13,10 +13,11 @@ description: "Task list template for feature implementation"
 
 **Organization**: Tasks are grouped by user story to enable independent implementation and testing of each story.
 
-## Format: `[ID] [P?] [Story] Description`
+## Format: `[ID] [P?] [Story] [Responsável?] Description`
 
 - **[P]**: Can run in parallel (different files, no dependencies)
 - **[Story]**: Which user story this task belongs to (e.g., US1, US2, US3)
+- **Responsável: @alishiki**: Required for tasks that create or change backend Java production/test code, SQL, migrations/schema, or backend build/runtime configuration (`backend/pom.xml`, `backend/Dockerfile`, Maven Wrapper configuration, and `application*.yml`). Do not add this marker to unrelated frontend or documentation tasks.
 - Include exact file paths in descriptions
 
 ## Path Conventions

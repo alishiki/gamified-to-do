@@ -135,11 +135,18 @@ Output path to generated tasks.md and summary:
 
 Context for task generation: $ARGUMENTS
 
-The tasks.md should be immediately executable - each task must be specific enough that an LLM can complete it without context beyond the feature's design documents. This does not require copying those documents into task descriptions.
+The tasks.md should be immediately actionable - each task must be specific enough for its assigned owner to execute it without context beyond the feature's design documents. Tasks marked `Responsável: @alishiki` are user-owned and are not agent-executable without explicit scoped authorization. This does not require copying design documents into task descriptions.
 
 ## Task Generation Rules
 
 **CRITICAL**: Tasks MUST be organized by user story to enable independent implementation and testing.
+
+### Task Ownership
+
+- For any task that creates or changes backend Java production/test code, SQL, migrations/schema, or backend build/runtime configuration (`backend/pom.xml`, `backend/Dockerfile`, Maven Wrapper configuration, and `application*.yml`), include the exact owner marker `Responsável: @alishiki` in the task description.
+- Keep the required checklist structure and exact file paths; place the owner marker after the task ID/story labels and before the action description, for example: `- [ ] T012 [US1] Responsável: @alishiki Implementar ... em backend/src/main/java/...`.
+- Do not assign those implementation tasks to an agent or describe them as agent-executable by default. Documentation, tutorial, and frontend tasks are not covered unless they modify a protected implementation artifact.
+- Write task descriptions so a beginner can understand the intended outcome and how it will be validated; explain unavoidable jargon briefly without breaking the required checklist format.
 
 **Tests are OPTIONAL**: Only generate test tasks if explicitly requested in the feature specification or if user requests TDD approach.
 

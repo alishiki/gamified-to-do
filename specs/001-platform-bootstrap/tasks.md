@@ -135,11 +135,11 @@
 
 **Objetivo**: alinhamento final, limpeza e validação da feature completa
 
-- [ ] T055 [P] Revisar todas as classes em `backend/src/main/java/org/gamifiedtodo/` para SRP, DRY e ausência de interfaces/portas `1:1` especulativas
-- [ ] T056 [P] Verificar que o backend não expõe `/actuator/env`, `/actuator/beans`, `/actuator/mappings` ou outros endpoints sensíveis
-- [ ] T057 Validar que não existem tabelas de negócio nem dados pessoais na migração `V0001__platform_event_publication.sql`
-- [ ] T058 Comparar cada endpoint implementado com o OpenAPI (método, rota, códigos HTTP, tipos de conteúdo e schemas) e comparar no `README.md` a estrutura, setup, variáveis de ambiente e CI com os arquivos correspondentes; corrigir divergências.
-- [ ] T059 Executar o fluxo final documentado em `specs/001-platform-bootstrap/quickstart.md` e confirmar os critérios AC-001 a AC-016; para AC-011/SC-003, validar a configuração da imagem e o health check em execução local. Registrar que a medição do limite de 60 s no Render Free está diferida para o teste E2E após o deploy, na feature `008-polish-e2e-and-deploy`.
+- [ ] T055 [P] Responsável: @alishiki Revisar todas as classes em `backend/src/main/java/org/gamifiedtodo/` para SRP, DRY e ausência de interfaces/portas `1:1` especulativas
+- [ ] T056 [P] Responsável: @alishiki Verificar que o backend não expõe `/actuator/env`, `/actuator/beans`, `/actuator/mappings` ou outros endpoints sensíveis
+- [ ] T057 Responsável: @alishiki Validar que não existem tabelas de negócio nem dados pessoais na migração `V0001__platform_event_publication.sql`
+- [ ] T058 Responsável: @alishiki Comparar cada endpoint implementado com o OpenAPI (método, rota, códigos HTTP, tipos de conteúdo e schemas) e comparar no `README.md` a estrutura, setup, variáveis de ambiente e CI com os arquivos correspondentes; corrigir divergências.
+- [ ] T059 Responsável: @alishiki Executar o fluxo final documentado em `specs/001-platform-bootstrap/quickstart.md` e confirmar os critérios AC-001 a AC-016; para AC-011/SC-003, validar a configuração da imagem e o health check em execução local. Registrar que a medição do limite de 60 s no Render Free está diferida para o teste E2E após o deploy, na feature `008-polish-e2e-and-deploy`.
 
 ---
 
@@ -152,7 +152,7 @@
 - [x] T062 Atualizar Constituição, ADRs relacionados, `spec.md`, `plan.md`, `README.md`, política de privacidade e `quickstart.md` para documentar Workers Builds, variável pública `VITE_API_BASE_URL`, origem CORS exata e provisionamento Render/Neon informado pela usuária sem registrar segredos.
 - [x] T063 Configurar no quickstart o projeto Cloudflare `gamified-to-do`, root `/frontend`, build `npm run build`, deploy `npx wrangler deploy` e preview `npx wrangler preview`; distinguir assets estáticos gratuitos de qualquer invocação dinâmica futura.
 - [x] T064 Configurar no `.github/workflows/ci.yml` a validação da versão Wrangler `4.176.0` e `npx wrangler deploy --dry-run`; executar `npm ci`, testes, lint, typecheck, build e dry-run em `frontend/`, confirmando que a configuração prepara `dist/` sem credenciais e sem publicar deployment.
-- [ ] T065 Atualizar no ambiente de produção do Render `APP_ALLOWED_ORIGINS` para incluir `https://gamified-to-do.skimpara.workers.dev` e validar novamente a requisição CORS depois do reinício do serviço; depende de alteração manual no painel Render.
+- [ ] T065 Responsável: @alishiki Atualizar no ambiente de produção do Render `APP_ALLOWED_ORIGINS` para incluir `https://gamified-to-do.skimpara.workers.dev` e validar novamente a requisição CORS depois do reinício do serviço; depende de alteração manual no painel Render.
 
 - [x] Fase 7 concluída — T060–T064 implementadas e validadas; o frontend está publicado. T065 permanece pendente até corrigir CORS no Render.
 

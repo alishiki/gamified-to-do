@@ -158,6 +158,14 @@ You **MUST** consider the user input before proceeding (if not empty).
    - **Validation checkpoints**: Verify each phase completion before proceeding
 
 7. Implementation execution rules:
+   - **Learning-centered delivery (mandatory)**: Before each new functional implementation, explain to the user in Portuguese (Brazilian) the problem, goal, planned components, and core concepts in beginner-friendly language. Do this before editing files.
+   - During implementation, explain meaningful phase changes and decisions, not routine tool calls. After implementation, explain what changed, how the components/data flow fit together, why the approach was chosen, and how to verify it.
+   - For multi-step or multi-component implementations, include a simple flowchart/diagram; use concise examples and define unfamiliar technical terms. Tutorials requested by the user must be progressive, with explained steps, validation, and common errors.
+   - Keep explanations clear, respectful, and focused without assuming prior knowledge or being patronizing. These teaching requirements never override the backend/database authorship gate below.
+   - **User-owned backend/database work (mandatory gate)**: Before each task, check whether it creates or changes backend Java production/test code, SQL, migrations/schema, or backend build/runtime configuration (`backend/pom.xml`, `backend/Dockerfile`, Maven Wrapper configuration, and `application*.yml`).
+   - Such tasks belong to `@alishiki` and MUST NOT be implemented or edited by the agent unless the user explicitly authorizes the agent to modify that specific scope in the current request. A generic request to implement a feature, run `/speckit-implement`, or execute `tasks.md` is not sufficient authorization.
+   - Without authorization, leave the task unchecked, report it as assigned to `@alishiki`, and continue only with independent tasks outside the protected scope. Do not mark user-owned work complete. If the user requests learning help, provide explanations, tutorials, analysis, or examples in chat without applying them to project files.
+   - When authorization is given, limit edits to the exact approved task/files; other protected tasks remain user-owned.
    - **Setup first**: Initialize project structure, dependencies, configuration
    - **Tests before code**: If you need to write tests for contracts, entities, and integration scenarios
    - **Core development**: Implement models, services, CLI commands, endpoints
